@@ -240,6 +240,53 @@ button:disabled {
   align-items: center;
   gap: 8px;
 }
+/* 點週次文字可直接選日期 */
+.date-jump {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.date-jump:hover {
+  border-color: var(--gold);
+}
+.jump-icon {
+  color: var(--gold);
+  font-size: 0.8rem;
+}
+.date-jump .jump-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+}
+.week-nav .text-btn {
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .week-nav {
+    gap: 4px;
+  }
+  .week-nav .week-label {
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 0.92rem;
+  }
+  .week-nav .text-btn {
+    padding: 6px 4px;
+  }
+}
 .week-label {
   font-weight: 600;
   min-width: 9.5em;
