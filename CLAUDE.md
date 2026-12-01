@@ -12,7 +12,7 @@ Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發
 | 公開 | 公開 repo（GitHub Pages 免費方案需要） | 公開 repo |
 
 - 官網所有「預約」按鈕連到 `/booking/`（官網 `src/data/site.ts` 的 `bookingUrl`）。
-- **劇本 id 兩邊共用**：Sheet `scripts` 的 `id` 與官網 `src/content/scripts/<id>.md` 檔名相同（例：`chutao-lianticun`）。新增劇本時兩邊用同一個 id。
+- **劇本 id 兩邊共用**：Sheet `scripts` 的 `id` 就是官網劇本網址代號（`/scripts/<id>/`）與封面檔名（官網 `src/assets/covers/<id>.jpg`）。官網的劇本資料全部從這張試算表讀取。
 - 外觀與官網一致（深藍 `#1b2431`、金色 `#b08e61`、米白底；Cormorant Garamond／Noto Sans TC／Noto Serif TC）。調整配色時兩邊一起看。
 
 ## 不要動
