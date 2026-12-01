@@ -17,6 +17,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Re:LAX')
     .addItem('🔄 更新官網', 'publishSite')
+    .addItem('📖 更新欄位說明', 'writeScriptsGuide')
     .addToUi();
 }
 
