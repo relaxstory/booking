@@ -618,3 +618,12 @@ h2 .count {
   background: var(--error);
   color: #fff;
 }
+
+/* 後台包場：聯絡資料選填，隱藏必填星號；拼場時隱藏「包場可不填」說明 */
+.contact-optional [data-field='nickname'] .req,
+.contact-optional [data-field='email'] .req {
+  display: none;
+}
+form:not(.contact-optional) .contact-optional-note {
+  display: none;
+}

@@ -171,6 +171,8 @@ export const adminApi = {
   removeParticipant: (id: string) => call('admin_remove_participant', { participant_id: id }),
   approveApplication: (id: string) => call('admin_approve_application', { participant_id: id }),
   rejectApplication: (id: string) => call('admin_reject_application', { participant_id: id }),
+  /** 重寄目前狀態的通知信給此參與者（例如修正 Email 後） */
+  resendMail: (id: string) => call<{ to: string; subject: string }>('admin_resend_mail', { participant_id: id }),
 
   createClosure: (start_at: string, end_at: string, note: string) => call('admin_closure_create', { start_at, end_at, note }),
   deleteClosure: (id: string) => call('admin_closure_delete', { closure_id: id }),

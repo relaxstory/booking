@@ -19,24 +19,26 @@ function intField_(p, key, label, min) {
 /**
  * 檢查聯絡資料與人數，回傳可直接寫入 participants 的欄位。
  * - 暱稱、Email（寄確認信）必填；LINE ID 與 IG 為主要聯繫方式，至少填一項。
+ *   opts.contactOptional 為 true 時（後台建立／編輯包場），暱稱、Email、LINE／IG 都可不填；有填仍檢查格式。
  * - 姓名、電話已從表單移除：有傳才檢查並寫入，沒傳就不回傳該欄（編輯舊資料時保留原值）。
  * - 人數 = 男 + 女；count 可省略，有傳則必須等於男女加總。
  */
-function validateContact_(p) {
+function validateContact_(p, opts) {
+  const optional = !!(opts && opts.contactOptional);
   const out = {};
   const name = text_(p, 'name', '姓名', false);
   if (name) out.name = name;
-  out.nickname = text_(p, 'nickname', '暱稱', true);
+  out.nickname = text_(p, 'nickname', '暱稱', !optional);
   const phone = text_(p, 'phone', '電話', false);
   if (phone) {
     if (!/^[0-9+\-() ]{8,20}$/.test(phone)) fail_('invalid_field', '電話格式錯誤', { field: 'phone' });
     out.phone = phone;
   }
-  out.email = text_(p, 'email', 'Email', true);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) fail_('invalid_field', 'Email 格式錯誤', { field: 'email' });
+  out.email = text_(p, 'email', 'Email', !optional);
+  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) fail_('invalid_field', 'Email 格式錯誤', { field: 'email' });
   out.line_id = text_(p, 'line_id', 'LINE ID', false);
   out.ig = text_(p, 'ig', 'IG 帳號', false);
-  if (!out.line_id && !out.ig) fail_('contact_required', 'LINE 或 IG 是主要聯繫方式，請至少填寫一項', { field: 'line_id' });
+  if (!optional && !out.line_id && !out.ig) fail_('contact_required', 'LINE 或 IG 是主要聯繫方式，請至少填寫一項', { field: 'line_id' });
   out.note = text_(p, 'note', '備註', false);
   out.male = intField_(p, 'male', '男性人數', 0);
   out.female = intField_(p, 'female', '女性人數', 0);

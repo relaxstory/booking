@@ -96,6 +96,14 @@ function renderParticipant(
     );
   }
   if (p.status !== 'rejected') actions.push(btn('編輯／調整人數', edit));
+  if (p.status !== 'rejected') {
+    actions.push(btn(
+      '重寄通知信',
+      click(() => adminApi.resendMail(p.id), `已重寄通知信給 ${p.email}`, `重寄目前狀態的通知信給 ${p.email}？\n（Email 填錯時，請先按「編輯」修正再重寄）`),
+      'secondary-btn',
+      !p.email,
+    ));
+  }
   if (editable && p.status === 'joined' && !p.is_host) actions.push(btn('設為主揪', click(() => adminApi.setHost(p.id), `已將${who}設為主揪`)));
   if (editable && p.status !== 'applied') {
     actions.push(btn('移除', click(() => adminApi.removeParticipant(p.id), `已移除${who}`, `確定把${who}從這個場次移除？資料會刪除，且不會寄信通知。`), 'danger-btn'));
@@ -136,6 +144,7 @@ export function openSessionForm(app: AdminApp, opts: { session?: AdminSession; p
   const timeInfo = h('p', { class: 'hint', 'aria-live': 'polite' });
   const note = h('textarea', { rows: 2, maxlength: 500 }, s?.admin_note ?? '');
   const submit = h('button', { class: 'primary-btn wide', type: 'submit' }, s ? '儲存變更' : '建立場次');
+  const contactNote = h('p', { class: 'hint contact-optional-note' }, '包場：暱稱、Email、LINE／IG 可不填（沒有 Email 就不會寄通知信）。拼場：主揪的聯絡資料必填。');
 
   const form = h('form', { class: 'form', novalidate: true },
     h('p', { class: 'form-error', role: 'alert' }),
@@ -153,6 +162,7 @@ export function openSessionForm(app: AdminApp, opts: { session?: AdminSession; p
     ),
     !s && [
       h('fieldset', { class: 'group' }, h('legend', null, '人數'), peopleFields(99)),
+      contactNote,
       contactFields('拼場時會公開顯示為主揪暱稱'),
     ],
     submit,
@@ -222,6 +232,10 @@ export function openSessionForm(app: AdminApp, opts: { session?: AdminSession; p
   scriptSel.addEventListener('change', () => void updateStarts());
   dateIn.addEventListener('change', () => void updateStarts());
   startSel.addEventListener('change', () => updateInfo());
+  // 包場時聯絡資料為選填：隱藏必填星號
+  const syncContactRequired = () => form.classList.toggle('contact-optional', !s && typeSel.value === 'private');
+  typeSel.addEventListener('change', syncContactRequired);
+  syncContactRequired();
   form.addEventListener('input', (ev) => (ev.target as HTMLElement).closest('.field')?.classList.remove('has-error'));
 
   form.addEventListener('submit', async (ev) => {
@@ -234,7 +248,7 @@ export function openSessionForm(app: AdminApp, opts: { session?: AdminSession; p
     const fields: SessionInput = { script_id: scriptSel.value, date: dateIn.value, start: startSel.value, admin_note: val(form, 'admin_note') };
     let host: ContactInput | null = null;
     if (!s) {
-      const c = readContact(form, { consent: false });
+      const c = readContact(form, { consent: false, contactOptional: typeSel.value === 'private' });
       if (!c) return;
       if (c.count > script().players) {
         showError(form, `人數不可超過劇本人數（${script().players} 人）`, 'male');
@@ -282,11 +296,13 @@ export function openParticipantForm(app: AdminApp, s: AdminSession, p: AdminPart
       peopleFields(99),
       h('p', { class: 'hint' }, p?.status === 'applied' ? '申請中的人數在核准後才會計入。' : `此場最多還可加入 ${Math.max(0, remaining)} 人。`),
     ),
+    s.type === 'private' && h('p', { class: 'hint' }, '包場：暱稱、Email、LINE／IG 可不填（沒有 Email 就不會寄通知信）。'),
     contactFields('拼場的主揪暱稱會公開顯示'),
     !p && h('p', { class: 'hint' }, '直接加入的參與者狀態為「已加入」，並會寄信通知。'),
     submit,
   );
   body.append(form);
+  form.classList.toggle('contact-optional', s.type === 'private');
   if (p) {
     for (const k of CONTACT_KEYS) {
       const el = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`);
@@ -298,7 +314,7 @@ export function openParticipantForm(app: AdminApp, s: AdminSession, p: AdminPart
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     clearErrors(form);
-    const c = readContact(form, { consent: false });
+    const c = readContact(form, { consent: false, contactOptional: s.type === 'private' });
     if (!c) return;
     const { website: _w, ...contact } = c;
     submit.disabled = true;

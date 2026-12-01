@@ -17,6 +17,8 @@ function routeAdmin_(b) {
       return handleAdminLoad_(b, admin);
     case 'admin_passcode_create':
       return Object.assign({ ok: true }, generatePasscode_());
+    case 'admin_resend_mail':
+      return handleResendMail_(b);
   }
 
   const fn = adminMutation_(b.action);
@@ -368,7 +370,8 @@ function adminCreateSession_(p) {
   const script = findScript_(p.script_id);
   const start = adminStartAbs_(p);
   const end = start + script.duration_min;
-  const host = validateContact_(p.host || {});
+  // 包場由店家直接建立時，聯絡資料可不填（沒有 Email 就不寄信）；拼場的主揪仍需聯絡資料
+  const host = validateContact_(p.host || {}, { contactOptional: type === 'private' });
   if (host.count > script.players) fail_('count_exceeds', '人數不可超過劇本人數（' + script.players + ' 人）', { field: 'count' });
   assertNoConflict_(start, end, null);
 
@@ -441,7 +444,7 @@ function adminUpdateParticipant_(p) {
   const row = findParticipant_(p.participant_id);
   const s = findSession_(row.session_id);
   expectStatus_(s, ACTIVE_STATUSES);
-  const c = validateContact_(p.contact || {});
+  const c = validateContact_(p.contact || {}, { contactOptional: s.type === 'private' });
   if (row.status === 'joined') {
     if (s.type === 'group') assertCapacity_(s, c.count, row.id);
     else {
@@ -524,4 +527,36 @@ function adminScriptToggle_(p) {
   if (!row) fail_('not_found', '找不到此劇本');
   row.active = p.active ? 'TRUE' : 'FALSE';
   update_('scripts', row);
+}
+
+/* ───────── 重寄通知信 ───────── */
+
+/** 依場次與參與者目前的狀態，決定要重寄哪一封信 */
+function resendEvent_(s, p) {
+  if (p.status === 'rejected') fail_('invalid_status', '此參與者的申請未通過，無需重寄');
+  if (p.status === 'applied') return 'join_applied';
+  switch (s.status) {
+    case 'pending': return 'booking_received';
+    case 'group_pending': return 'group_received';
+    case 'confirmed': return s.type === 'group' ? 'group_formed' : 'booking_confirmed';
+    case 'recruiting': return bool_(p.is_host) ? 'group_opened' : 'application_approved';
+    default: return fail_('invalid_status', '此場次已取消或拒絕，無需重寄');
+  }
+}
+
+/**
+ * 重寄目前狀態的通知信給單一參與者（例如玩家填錯 Email，後台修正後重寄）。
+ * 回傳寄出的主旨與收件人。
+ */
+function handleResendMail_(b) {
+  const p = findParticipant_(b.participant_id);
+  const s = findSession_(p.session_id);
+  const event = resendEvent_(s, p);
+  const email = String(p.email || '').trim();
+  if (!email) fail_('no_email', '此參與者沒有 Email，請先編輯並填入 Email');
+  if (!isDeliverable_(email)) fail_('invalid_email', '此 Email 無法寄送（' + email + '），請先編輯修正');
+  const script = loadScripts_().filter(function (x) { return x.id === s.script_id; })[0] || null;
+  const mail = buildMail_(event, { session: s, script: script, participants: joinedOf_(s.id), participant: p }, p);
+  if (!sendMail_(email, mail)) fail_('mail_failed', '寄信失敗，請稍後再試（可能已達今日寄信上限）');
+  return { ok: true, to: email, subject: mail.subject };
 }

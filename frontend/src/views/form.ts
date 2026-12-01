@@ -137,7 +137,7 @@ export function honeypot(): HTMLElement {
 }
 
 /** 讀取並檢查聯絡資料與人數（與後端規則一致）；有錯回傳 null 並標示 */
-export function readContact(form: HTMLElement, opts: { consent?: boolean } = {}): Contact | null {
+export function readContact(form: HTMLElement, opts: { consent?: boolean; contactOptional?: boolean } = {}): Contact | null {
   const male = num(form, 'male');
   const female = num(form, 'female');
   const c: Contact = {
@@ -155,9 +155,11 @@ export function readContact(form: HTMLElement, opts: { consent?: boolean } = {})
   if (!Number.isInteger(c.male) || c.male < 0) errors.push(['male', '請填寫男性人數']);
   if (!Number.isInteger(c.female) || c.female < 0) errors.push(['female', '請填寫女性人數']);
   if (!errors.length && c.count < 1) errors.push(['male', '請填寫男女人數（至少 1 人）']);
-  if (!c.nickname) errors.push(['nickname', '請填寫暱稱']);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) errors.push(['email', c.email ? 'Email 格式錯誤' : '請填寫 Email']);
-  if (!c.line_id && !c.ig) errors.push(['line_id', 'LINE 或 IG 是主要聯繫方式，請至少填寫一項']);
+  // contactOptional：後台建立／編輯包場時，暱稱、Email、LINE／IG 可不填（有填仍檢查格式）
+  const optional = !!opts.contactOptional;
+  if (!optional && !c.nickname) errors.push(['nickname', '請填寫暱稱']);
+  if (c.email ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email) : !optional) errors.push(['email', c.email ? 'Email 格式錯誤' : '請填寫 Email']);
+  if (!optional && !c.line_id && !c.ig) errors.push(['line_id', 'LINE 或 IG 是主要聯繫方式，請至少填寫一項']);
   if (opts.consent !== false && !form.querySelector<HTMLInputElement>('[name="consent"]')?.checked) errors.push(['consent', '請勾選同意隱私權聲明']);
   // 由下往上標示，最後聚焦在第一個錯誤
   for (const [f, m] of errors.reverse()) showError(form, m, f);

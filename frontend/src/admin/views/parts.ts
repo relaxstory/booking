@@ -26,7 +26,7 @@ export function contactInfo(p: AdminParticipant): HTMLElement {
 
 export function participantHead(p: AdminParticipant): HTMLElement {
   return h('div', { class: 'person-head' },
-    h('strong', null, p.nickname || p.name || '（已清除）'),
+    h('strong', null, p.nickname || p.name || (p.email || p.line_id || p.ig ? '（未填暱稱）' : '（無聯絡資料）')),
     p.is_host && tag('主揪', 'host'),
     p.status !== 'joined' && tag(PARTICIPANT_LABEL[p.status], `pt-${p.status}`),
   );
