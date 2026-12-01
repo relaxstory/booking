@@ -586,6 +586,23 @@ textarea {
   background: var(--surface);
   color: var(--text);
 }
+/* iOS Safari：日期欄有內建的最小寬度，會撐出欄位、被旁邊的欄位蓋住。
+   取消原生外觀、允許縮小，並與其他欄位一樣靠左、同高度。 */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
 input.mono {
   font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
   letter-spacing: 0.08em;
