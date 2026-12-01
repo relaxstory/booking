@@ -25,6 +25,13 @@ const SHOP = {
   contact: 'Instagram @kac_larpgm',
 };
 
+/**
+ * 主持人代號 → 名字（與官網 src/content/hosts/ 的檔名一致）。
+ * 劇本試算表 scripts 分頁的 hosts 欄填代號；預約表單的「指定主持人」選單、後台、通知信顯示名字。
+ * 新增主持人時，在這裡加一行，並在官網新增對應的主持人檔案。
+ */
+const HOSTS = { kaike: '凱克', daidai: '玳玳', zhizhi: '芝芝' };
+
 /** 各工作表欄位（第一列為標題，依標題名稱讀寫，欄位順序可調整） */
 const SHEETS = {
   // 前 8 欄供預約使用；之後的欄位是官網劇本目錄（catalog）用，預約系統不讀
@@ -32,7 +39,7 @@ const SHEETS = {
     'site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'gender_advice', 'series',
     'adapted', 'difficulty', 'hosts', 'description',
     'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee'],
-  sessions: ['id', 'type', 'script_id', 'start_at', 'end_at', 'status', 'passcode', 'created_at', 'updated_at', 'admin_note', 'reminded_at'],
+  sessions: ['id', 'type', 'script_id', 'start_at', 'end_at', 'status', 'passcode', 'created_at', 'updated_at', 'admin_note', 'reminded_at', 'requested_host'],
   participants: ['id', 'session_id', 'status', 'is_host', 'name', 'nickname', 'phone', 'email', 'line_id', 'ig', 'count', 'male', 'female', 'note', 'created_at', 'updated_at', 'purged_at'],
   closures: ['id', 'start_at', 'end_at', 'note', 'created_at'],
   passcodes: ['code', 'created_at', 'expires_at', 'used_at', 'session_id'],

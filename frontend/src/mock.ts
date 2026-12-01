@@ -11,8 +11,8 @@ function rules() {
 }
 
 const scripts = [
-  { id: 's1', name: '霧港來信', players: 6, duration_min: 240, male: 3, female: 3, price: 600 },
-  { id: 's2', name: '第七號房', players: 4, duration_min: 180, male: 2, female: 2, price: 500 },
+  { id: 's1', name: '霧港來信', players: 6, duration_min: 240, male: 3, female: 3, price: 600, hosts: [{ id: 'kaike', name: '凱克' }, { id: 'daidai', name: '玳玳' }] },
+  { id: 's2', name: '第七號房', players: 4, duration_min: 180, male: 2, female: 2, price: 500, hosts: [{ id: 'kaike', name: '凱克' }] },
   { id: 's3', name: '長夜將明', players: 7, duration_min: 330, male: 4, female: 3, price: 750 },
 ];
 

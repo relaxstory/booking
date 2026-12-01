@@ -38,6 +38,8 @@ export interface AdminSession {
   created_at: string;
   updated_at: string;
   admin_note: string;
+  requested_host: string;
+  requested_host_name: string;
   participants: AdminParticipant[];
   joined: { count: number; male: number; female: number };
   conflict: boolean;

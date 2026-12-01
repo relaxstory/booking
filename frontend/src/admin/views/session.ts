@@ -64,6 +64,7 @@ function renderDetail(app: AdminApp, s: AdminSession, act: Act, redraw: () => vo
     h('dl', { class: 'summary' },
       h('dt', null, '時間'), h('dd', null, whenLabel(s)),
       h('dt', null, '人數'), h('dd', null, headcount(s)),
+      s.requested_host_name && [h('dt', null, '指定主持人'), h('dd', null, s.requested_host_name)],
       s.passcode && [h('dt', null, '通關碼'), h('dd', { class: 'mono' }, s.passcode)],
       h('dt', null, '登記時間'), h('dd', null, s.created_at.slice(0, 16)),
       s.admin_note && [h('dt', null, '後台備註'), h('dd', null, s.admin_note)],

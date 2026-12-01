@@ -11,8 +11,14 @@ function loadScripts_() {
       female: int_(r.female),
       price: r.price === '' ? null : Number(r.price),
       active: bool_(r.active),
+      hosts: splitList_(r.hosts),
     };
   });
+}
+
+/** 主持人代號 → 名字（未登記的代號直接顯示代號） */
+function hostName_(id) {
+  return HOSTS[id] || String(id || '');
 }
 
 /** 資料完整、可供預約的劇本 */
@@ -29,6 +35,7 @@ function publicScript_(s) {
     male: isNaN(s.male) ? null : s.male,
     female: isNaN(s.female) ? null : s.female,
     price: s.price,
+    hosts: s.hosts.map(function (id) { return { id: id, name: hostName_(id) }; }),
   };
 }
 

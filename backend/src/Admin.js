@@ -159,6 +159,8 @@ function adminSession_(s, script, parts, conflict) {
     created_at: s.created_at,
     updated_at: s.updated_at,
     admin_note: s.admin_note,
+    requested_host: s.requested_host || '',
+    requested_host_name: s.requested_host ? hostName_(s.requested_host) : '',
     participants: parts,
     joined: joined,
     conflict: !!conflict,

@@ -16,6 +16,8 @@ export interface Script {
   male: number | null;
   female: number | null;
   price: number | null;
+  /** 可指定的主持人（劇本試算表的 hosts 欄） */
+  hosts?: { id: string; name: string }[];
 }
 
 export interface SessionBlock {
@@ -61,6 +63,7 @@ export interface BookRequest extends Contact {
   date: string;
   start: string;
   passcode?: string;
+  requested_host?: string; // 指定主持人（選填）
 }
 
 export type BookStatus = 'confirmed' | 'pending' | 'group_pending' | 'received';

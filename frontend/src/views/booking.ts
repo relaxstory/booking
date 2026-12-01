@@ -28,6 +28,9 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
   const scriptSel = h('select', { required: true }, app.scripts.map((s) => h('option', { value: s.id }, scriptLabel(s))));
   const dateIn = input({ type: 'date', min: app.rules.min_date, max: app.rules.max_date, required: true, value: dayStr(prefill.date ?? app.minDay) });
   const startSel = h('select', { required: true });
+  // 指定主持人（選填）：選項依劇本試算表的 hosts 欄；劇本沒有登記主持人時隱藏
+  const hostSel = h('select');
+  const hostField = field('requested_host', '指定主持人', hostSel, { hint: '選填。不指定由店家安排。' });
   const timeInfo = h('p', { class: 'hint', 'aria-live': 'polite' });
   const modeInfo = h('p', { class: 'mode-info', 'aria-live': 'polite' });
   const passcodeField = field('passcode', '通關碼', input({ maxlength: 20, autocomplete: 'off', class: 'mono' }), {
@@ -40,6 +43,7 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
     h('fieldset', { class: 'group' },
       h('legend', null, '場次'),
       field('script_id', '劇本', scriptSel, { required: true }),
+      hostField,
       h('div', { class: 'row-2' },
         field('date', '日期', dateIn, { required: true }),
         field('start', '開場時間', startSel, { required: true }),
@@ -143,7 +147,18 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
     submit.textContent = count === s.players ? '送出包場登記' : count >= 1 && count < s.players ? '送出拼團登記' : '送出登記';
   }
 
+  /** 依目前選的劇本更新「指定主持人」選項（保留仍適用的選擇） */
+  function updateHosts() {
+    const hosts = script().hosts ?? [];
+    const prev = hostSel.value;
+    clear(hostSel);
+    hostSel.append(h('option', { value: '' }, '不指定'), ...hosts.map((x) => h('option', { value: x.id }, x.name)));
+    hostSel.value = hosts.some((x) => x.id === prev) ? prev : '';
+    hostField.hidden = hosts.length === 0;
+  }
+
   scriptSel.addEventListener('change', () => {
+    updateHosts();
     updateMode();
     void updateStarts();
   });
@@ -175,11 +190,12 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
         date: dateIn.value,
         start: startSel.value,
         passcode: full ? val(form, 'passcode') : '',
+        requested_host: hostField.hidden ? '' : hostSel.value,
       });
       app.invalidate();
       app.refresh();
       const startAbs = dayNum(dateIn.value) * 1440 + hmToMin(startSel.value);
-      showResult(r.status, s, startAbs, contact.count);
+      showResult(r.status, s, startAbs, contact.count, hostSel.selectedOptions[0]?.value ? hostSel.selectedOptions[0].textContent ?? '' : '');
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError('unknown', '發生錯誤，請稍後再試');
       showError(form, err.message, err.field);
@@ -193,7 +209,7 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
     }
   });
 
-  function showResult(status: BookStatus, s: Script, startAbs: number, count: number) {
+  function showResult(status: BookStatus, s: Script, startAbs: number, count: number, hostName: string) {
     const r = RESULT[status];
     setTitle(r.title);
     clear(body);
@@ -204,6 +220,7 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
           h('dt', null, '劇本'), h('dd', null, s.name),
           h('dt', null, '時間'), h('dd', null, `${dateLabel(Math.floor(startAbs / 1440))} ${rangeLabel(startAbs, startAbs + s.duration_min)}`),
           h('dt', null, '人數'), h('dd', null, `${count} / ${s.players} 人`),
+          hostName && [h('dt', null, '指定主持人'), h('dd', null, hostName)],
         ),
         h('p', { class: 'hint' }, '如需取消或修改，請直接聯繫店家。'),
         h('button', { class: 'primary-btn wide', type: 'button', onclick: () => dialog.close() }, '回到時間表'),
@@ -211,6 +228,7 @@ export function openBooking(app: App, prefill: { date?: number; start?: number }
     );
   }
 
+  updateHosts();
   updateMode();
   void updateStarts();
 }

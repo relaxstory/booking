@@ -40,7 +40,7 @@ test('importOfficialScripts：匯入 6 本正式劇本，可重複執行並保�
   // 前台：男女不限的劇本 male／female 為 null，價格未填為 null
   const pub = gas.get({ action: 'scripts' }).scripts;
   assert.deepEqual(pub.find((s) => s.id === 'half-world-deduction'), {
-    id: 'half-world-deduction', name: '1/2世界推理法則', players: 6, duration_min: 420, male: null, female: null, price: null,
+    id: 'half-world-deduction', name: '1/2世界推理法則', players: 6, duration_min: 420, male: null, female: null, price: null, hosts: [],
   });
   assert.equal(pub.find((s) => s.id === 'zuolao-chaonengzhe').female, 0);
 

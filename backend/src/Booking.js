@@ -20,6 +20,7 @@ function handleBook_(p) {
   }
 
   const passcode = normalizePasscode_(p.passcode);
+  const requestedHost = String(p.requested_host || '').trim(); // 指定主持人（選填）
   rateLimit_(contact.email);
 
   return withLock_(function () {
@@ -30,6 +31,9 @@ function handleBook_(p) {
 
     if (contact.count > script.players) {
       fail_('count_exceeds', '人數不可超過劇本人數（' + script.players + ' 人）', { field: 'count' });
+    }
+    if (requestedHost && script.hosts.indexOf(requestedHost) < 0) {
+      fail_('invalid_field', '此劇本沒有這位主持人，請重新選擇', { field: 'requested_host' });
     }
     const full = contact.count === script.players;
     if (passcode && !full) fail_('passcode_requires_full', '通關碼僅適用於人數已滿的包場', { field: 'passcode' });
@@ -52,6 +56,7 @@ function handleBook_(p) {
       end_at: absToStr_(end),
       status: status,
       passcode: pc ? pc.code : '',
+      requested_host: requestedHost,
       created_at: ts,
       updated_at: ts,
       admin_note: '',

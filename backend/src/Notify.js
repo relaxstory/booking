@@ -138,6 +138,7 @@ function sessionLines_(data, p) {
     '時間：' + mailTime_(s),
     '類型：' + (s.type === 'group' ? '拼場' : '包場'),
   ];
+  if (s.requested_host) lines.push('指定主持人：' + hostName_(s.requested_host));
   if (p) lines.push('你這組：' + groupText_(p) + (bool_(p.is_host) && s.type === 'group' ? '・主揪' : ''));
   if (s.type === 'group' && data.script && data.script.players > 0) {
     const joined = (data.participants || []).reduce(function (n, x) { return n + (int_(x.count) || 0); }, 0);

@@ -44,6 +44,7 @@ export function sessionCard(s: AdminSession, opts: { onOpen: () => void; actions
     h('p', { class: 'card-when' }, whenLabel(s), h('span', { class: 'muted' }, `・${headcount(s)}`)),
     s.conflict && h('p', { class: 'warn' }, '⚠ 此時段已有其他場次或不開放，無法確認；請改時間或拒絕。'),
     opts.body ?? (host && [participantHead(host), contactInfo(host)]),
+    s.requested_host_name && h('p', { class: 'admin-note' }, '指定主持人：', s.requested_host_name),
     s.admin_note && h('p', { class: 'admin-note' }, '後台備註：', s.admin_note),
     opts.actions && opts.actions.length > 0 && h('div', { class: 'card-actions' }, opts.actions),
   );
