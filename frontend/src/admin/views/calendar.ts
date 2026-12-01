@@ -6,6 +6,7 @@ import type { AdminClosure, AdminSession } from '../api.ts';
 import { STATUS_CLASS, STATUS_LABEL, headcount, host } from '../format.ts';
 import { openClosure, openClosureForm } from './closure.ts';
 import { openSession, openSessionForm } from './session.ts';
+import { dateJump } from '../../views/dateJump.ts';
 
 interface Item {
   start_at: string;
@@ -48,6 +49,12 @@ export function renderCalendar(app: AdminApp): HTMLElement {
       app.anchor = week ? mondayOf(app.today) : monthFirst(app.today);
       app.selectedDay = app.today;
     });
+  /** 直接跳到某一天（後台可看過去的日期）：週檢視切到那一週、月檢視切到那個月，並選取該日 */
+  const jumpTo = (day: number) =>
+    app.navigate(() => {
+      app.anchor = week ? mondayOf(day) : monthFirst(day);
+      app.selectedDay = day;
+    });
   const setMode = (mode: 'week' | 'month') =>
     app.navigate(() => {
       if (mode === app.calMode) return;
@@ -64,7 +71,7 @@ export function renderCalendar(app: AdminApp): HTMLElement {
   const toolbar = h('div', { class: 'toolbar' },
     h('div', { class: 'week-nav' },
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': week ? '上一週' : '上個月', onclick: () => go(-1) }, '‹'),
-      h('span', { class: 'week-label' }, label),
+      dateJump(label, { value: app.selectedDay, onPick: jumpTo }),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': week ? '下一週' : '下個月', onclick: () => go(1) }, '›'),
       h('button', { class: 'text-btn', type: 'button', onclick: goToday }, '今天'),
     ),

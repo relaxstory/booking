@@ -2,7 +2,8 @@ import type { App } from '../app.ts';
 import type { Block, SessionBlock } from '../api.ts';
 import { clear, h } from '../dom.ts';
 import { axisLength, DAY_START, splitByDay, type Segment } from '../layout.ts';
-import { dateLabel, dayNum, dayStr, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../time.ts';
+import { dateLabel, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../time.ts';
+import { dateJump } from './dateJump.ts';
 import { openBooking } from './booking.ts';
 import { openJoin } from './join.ts';
 
@@ -32,31 +33,11 @@ export function renderSchedule(app: App): HTMLElement {
     app.selectedDay = d;
     app.refresh();
   };
-  // 點週次文字即開啟日期選擇器（透明的日期欄覆蓋在文字上；手機會跳出原生選日期畫面）
-  const jumpInput = h('input', {
-    type: 'date',
-    class: 'jump-input',
-    'aria-label': '選擇日期',
-    min: dayStr(app.today),
-    max: dayStr(app.maxDay),
-    value: dayStr(app.selectedDay),
-    onchange: (e: Event) => {
-      const v = (e.target as HTMLInputElement).value;
-      if (v) jumpTo(dayNum(v));
-    },
-  });
-  jumpInput.addEventListener('click', () => {
-    try { (jumpInput as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* 部分瀏覽器不支援，改由點擊本身開啟 */ }
-  });
-
   const toolbar = h('div', { class: 'toolbar' },
     h('div', { class: 'week-nav' },
       h('button', { class: 'icon-btn', 'aria-label': '上一週', disabled: week <= firstWeek, onclick: () => go(-1) }, '‹'),
-      h('label', { class: 'week-label date-jump', title: '選擇日期' },
-        `${shortDate(week)} – ${shortDate(week + 6)}`,
-        h('span', { class: 'jump-icon', 'aria-hidden': 'true' }, '▾'),
-        jumpInput,
-      ),
+      // 點週次文字可直接選日期
+      dateJump(`${shortDate(week)} – ${shortDate(week + 6)}`, { value: app.selectedDay, min: app.today, max: app.maxDay, onPick: jumpTo }),
       h('button', { class: 'icon-btn', 'aria-label': '下一週', disabled: week >= lastWeek, onclick: () => go(1) }, '›'),
       week !== firstWeek && h('button', { class: 'text-btn', onclick: () => go(-999) }, '本週'),
     ),
