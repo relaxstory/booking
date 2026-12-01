@@ -16,7 +16,7 @@ const edit = (id, fields) =>
 
 test('setup 會補上官網目錄欄位', () => {
   const header = gas.rows('scripts')[0];
-  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'gender_advice', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note']) {
+  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'gender_advice', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee']) {
     assert.ok(k in header, k);
   }
 });
@@ -105,4 +105,12 @@ test('catalog：2026-11-21 加入的劇本（夜鶯不曾安眠、頭等玩家�
   const t = c.find((s) => s.id === 'toudeng-wanjia');
   assert.deepEqual([t.players, t.male, t.female, t.badge, t.sort_order], [4, null, null, '新上架', 7]);
   assert.equal(c.filter((s) => !s.id.startsWith('s-sample-')).length, 19);
+});
+
+test('catalog：主持服務費、劇本呈現費（文字，空白時為空字串）', () => {
+  edit('diesu', { host_fee: '每人 NT$ 300', presentation_fee: '每人 NT$ 250' });
+  const d = catalog().find((s) => s.id === 'diesu');
+  assert.deepEqual([d.host_fee, d.presentation_fee], ['每人 NT$ 300', '每人 NT$ 250']);
+  const t = catalog().find((s) => s.id === 'tongliu-hewu');
+  assert.deepEqual([t.host_fee, t.presentation_fee], ['', '']);
 });

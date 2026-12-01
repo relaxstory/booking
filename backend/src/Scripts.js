@@ -60,6 +60,8 @@ function handleScripts_() {
  *   experience    經驗需求（例：新手可）
  *   reading_load  閱讀量（例：6000字／共同資訊多）
  *   curator_note  館長筆記（推薦詞，儲存格內換行即分段）
+ *   host_fee          主持服務費（文字，例：每人 NT$ 300；官網是否顯示由官網 site.ts 的 showPrice 控制）
+ *   presentation_fee  劇本呈現費（文字，例：每人 NT$ 250）
  * 角色配置由 male／female 推算（兩者皆空白 = 不限）。
  */
 
@@ -116,6 +118,8 @@ function catalogScript_(r) {
     experience: cellText_(r.experience),
     reading_load: cellText_(r.reading_load),
     curator_note: cellText_(r.curator_note),
+    host_fee: cellText_(r.host_fee),
+    presentation_fee: cellText_(r.presentation_fee),
   };
 }
 
