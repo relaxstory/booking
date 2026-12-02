@@ -783,3 +783,19 @@ input.mono {
   background: var(--surface-2);
   border-radius: 0 6px 6px 0;
 }
+
+/* Email 打錯提醒 */
+.email-suggest {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+}

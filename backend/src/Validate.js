@@ -10,10 +10,36 @@ function text_(p, key, label, required) {
 }
 
 function intField_(p, key, label, min) {
-  const n = int_(p[key]);
-  if (isNaN(n)) fail_('missing_field', '請填寫' + label, { field: key });
-  if (n < min || n > 99) fail_('invalid_field', label + '數值錯誤', { field: key });
+  const raw = p[key];
+  if (raw === undefined || raw === null || String(raw).trim() === '') fail_('missing_field', '請填寫' + label, { field: key });
+  // 只接受純數字（拒絕 3.5、1e1、-1、全形以外的符號等）
+  const digits = typeof raw === 'number' ? Number.isInteger(raw) && raw >= 0 : /^[0-9]+$/.test(halfWidth_(raw));
+  const n = digits ? Number(halfWidth_(raw)) : NaN;
+  if (isNaN(n) || n < min || n > 99) fail_('invalid_field', label + '請填 ' + min + ' 以上的整數', { field: key });
   return n;
+}
+
+/* ---------- 格式規則（與前端 frontend/src/validate.ts 一致） ---------- */
+
+/** 全形英數與符號轉半形、去頭尾空白（中文輸入法常打出全形） */
+function halfWidth_(v) {
+  return String(v === undefined || v === null ? '' : v).normalize('NFKC').trim();
+}
+
+const LINE_ID_RE_ = /^[A-Za-z0-9._-]{1,30}$/;
+const IG_RE_ = /^[A-Za-z0-9._]{1,30}$/;
+const EMAIL_RE_ = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+
+function isValidEmail_(e) {
+  return EMAIL_RE_.test(e) && e.indexOf('..') < 0 && !/^\.|\.@|@\./.test(e);
+}
+
+/** 先轉半形（IG 去掉開頭 @）再交給 text_ 檢查長度 */
+function handleField_(p, key) {
+  const v = halfWidth_(p[key]);
+  const copy = {};
+  copy[key] = key === 'ig' ? v.replace(/^@+/, '') : v;
+  return copy;
 }
 
 /**
@@ -34,10 +60,12 @@ function validateContact_(p, opts) {
     if (!/^[0-9+\-() ]{8,20}$/.test(phone)) fail_('invalid_field', '電話格式錯誤', { field: 'phone' });
     out.phone = phone;
   }
-  out.email = text_(p, 'email', 'Email', !optional);
-  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) fail_('invalid_field', 'Email 格式錯誤', { field: 'email' });
-  out.line_id = text_(p, 'line_id', 'LINE ID', false);
-  out.ig = text_(p, 'ig', 'IG 帳號', false);
+  out.email = text_(handleField_(p, 'email'), 'email', 'Email', !optional);
+  if (out.email && !isValidEmail_(out.email)) fail_('invalid_field', 'Email 格式不正確，請確認（例：name@gmail.com）', { field: 'email' });
+  out.line_id = text_(handleField_(p, 'line_id'), 'line_id', 'LINE ID', false);
+  if (out.line_id && !LINE_ID_RE_.test(out.line_id)) fail_('invalid_field', 'LINE ID 只能包含半形英文、數字、底線（_）、句點（.）、連字號（-）', { field: 'line_id' });
+  out.ig = text_(handleField_(p, 'ig'), 'ig', 'IG 帳號', false);
+  if (out.ig && !IG_RE_.test(out.ig)) fail_('invalid_field', 'IG 帳號只能包含半形英文、數字、底線（_）、句點（.）', { field: 'ig' });
   if (!optional && !out.line_id && !out.ig) fail_('contact_required', 'LINE 或 IG 是主要聯繫方式，請至少填寫一項', { field: 'line_id' });
   out.note = text_(p, 'note', '備註', false);
   out.male = intField_(p, 'male', '男性人數', 0);
