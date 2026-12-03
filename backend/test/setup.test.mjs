@@ -78,3 +78,14 @@ test('clearAllBookings：清空場次、參與者、關閉時段、通關碼，�
   assert.equal(gas.rows('admins').length, 1);
   assert.equal(book().ok, true);
 });
+
+test('purgeTestData：暱稱以 TEST- 開頭的測試預約會被刪除，其他保留', () => {
+  gas.clearRateLimit();
+  const t = gas.post({ action: 'book', script_id: 's-sample-1', date: '2026-11-20', start: '10:00', nickname: 'TEST-小明', email: 't@mail.com', line_id: 'line', ig: '', note: '', male: 3, female: 3 });
+  gas.clearRateLimit();
+  const real = gas.post({ action: 'book', script_id: 's-sample-1', date: '2026-11-21', start: '10:00', nickname: '真的客人', email: 'r@mail.com', line_id: 'line', ig: '', note: '', male: 3, female: 3 });
+  assert.equal(t.ok && real.ok, true);
+  gas.run('purgeTestData()');
+  assert.deepEqual(gas.rows('sessions').map((s) => s.id), [real.session_id]);
+  assert.deepEqual(gas.rows('participants').map((p) => p.nickname), ['真的客人']);
+});

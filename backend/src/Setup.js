@@ -170,16 +170,21 @@ function clearAllBookings() {
   });
 }
 
-/** 刪除測試資料：主揪姓名以「TEST-」開頭的場次及其所有參與者 */
+/** 是否為測試資料：暱稱或姓名以「TEST-」開頭（前台已不收姓名，請用暱稱標記） */
+function isTestParticipant_(p) {
+  return String(p.nickname || '').indexOf('TEST-') === 0 || String(p.name || '').indexOf('TEST-') === 0;
+}
+
+/** 刪除測試資料：主揪暱稱（或姓名）以「TEST-」開頭的場次及其所有參與者 */
 function purgeTestData() {
   withLock_(function () {
     const participants = readAll_('participants');
     const testSessions = {};
     participants.forEach(function (p) {
-      if (bool_(p.is_host) && p.name.indexOf('TEST-') === 0) testSessions[p.session_id] = true;
+      if (bool_(p.is_host) && isTestParticipant_(p)) testSessions[p.session_id] = true;
     });
     deleteRows_('participants', participants
-      .filter(function (p) { return testSessions[p.session_id] || p.name.indexOf('TEST-') === 0; })
+      .filter(function (p) { return testSessions[p.session_id] || isTestParticipant_(p); })
       .map(function (p) { return p._row; }));
     deleteRows_('sessions', readAll_('sessions')
       .filter(function (s) { return testSessions[s.id]; })
