@@ -55,7 +55,8 @@ function handleScripts_() {
  *   badge         新上架／熱門（其他值不顯示）
  *   tagline       一句話簡介
  *   genres        類型標籤，以 / 、 , 分隔（例：推理/還原/戀陪；可反串的劇本加上「可反串」）
- *   gender_advice 玩家性別建議（例：1女1男、不限）
+ *   gender_advice_male / gender_advice_female  玩家性別建議的男／女人數（數字；兩格都空白＝不限）
+ *                 （舊的文字欄 gender_advice 若還在，只在兩格都空白時當備援）
  *   series        系列
  *   adapted       TRUE = 劇本繁化
  *   difficulty    推理難度 1–5（空白不顯示）
@@ -92,6 +93,17 @@ function siteStatus_(r) {
   return bool_(r.active) ? '上架中' : '隱藏';
 }
 
+/** 玩家性別建議：由 gender_advice_male／female 組成「1女1男」；兩格都空白時用舊文字欄，再沒有就是「不限」 */
+function genderAdviceText_(r) {
+  const m = int_(r.gender_advice_male);
+  const f = int_(r.gender_advice_female);
+  if (isNaN(m) && isNaN(f)) return cellText_(r.gender_advice) || '不限';
+  const parts = [];
+  if (f > 0) parts.push(f + '女');
+  if (m > 0) parts.push(m + '男');
+  return parts.join('') || '不限';
+}
+
 function catalogScript_(r) {
   const male = int_(r.male);
   const female = int_(r.female);
@@ -112,7 +124,7 @@ function catalogScript_(r) {
     duration_min: isNaN(int_(r.duration_min)) ? null : int_(r.duration_min),
     male: isNaN(male) ? null : male,
     female: isNaN(female) ? null : female,
-    gender_advice: cellText_(r.gender_advice),
+    gender_advice: genderAdviceText_(r),
     series: cellText_(r.series),
     adapted: bool_(r.adapted),
     difficulty: difficulty >= 1 && difficulty <= 5 ? difficulty : null,

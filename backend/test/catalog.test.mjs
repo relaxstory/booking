@@ -16,7 +16,7 @@ const edit = (id, fields) =>
 
 test('setup 會補上官網目錄欄位', () => {
   const header = gas.rows('scripts')[0];
-  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'gender_advice', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee']) {
+  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee', 'gender_advice_male', 'gender_advice_female']) {
     assert.ok(k in header, k);
   }
 });
@@ -113,4 +113,21 @@ test('catalog：主持服務費、劇本呈現費（文字，空白時為空字�
   assert.deepEqual([d.host_fee, d.presentation_fee], ['每人 NT$ 300', '每人 NT$ 250']);
   const t = catalog().find((s) => s.id === 'tongliu-hewu');
   assert.deepEqual([t.host_fee, t.presentation_fee], ['', '']);
+});
+
+test('玩家性別建議：由男女人數組成；只有男、兩格空白、舊文字備援', () => {
+  edit('s-sample-1', { gender_advice_male: '2', gender_advice_female: '3' });
+  edit('s-sample-2', { gender_advice_male: '1', gender_advice_female: '0' });
+  edit('chutao-lianticun', { gender_advice_male: '', gender_advice_female: '' });
+  // 正式試算表仍保留舊的 gender_advice 文字欄：在測試表最右邊補上這一欄
+  gas.run(`(function(){ const sh = sheet_('scripts'); sh.getRange(1, sh.getLastColumn() + 1).setValues([['gender_advice']]); })()`);
+  edit('diesu', { gender_advice: '舊的寫法', gender_advice_male: '', gender_advice_female: '' });
+  const c = catalog();
+  const g = (id) => c.find((s) => s.id === id).gender_advice;
+  assert.equal(g('s-sample-1'), '3女2男');
+  assert.equal(g('s-sample-2'), '1男');
+  assert.equal(g('chutao-lianticun'), '不限');
+  assert.equal(g('diesu'), '舊的寫法');
+  edit('diesu', { gender_advice_male: '2', gender_advice_female: '3' });
+  assert.equal(catalog().find((s) => s.id === 'diesu').gender_advice, '3女2男', '新欄有值時優先');
 });

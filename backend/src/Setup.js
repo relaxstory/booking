@@ -198,12 +198,12 @@ function purgeTestData() {
  * 之後以試算表為準，官網會從 GET ?action=catalog 讀取。
  */
 const SITE_CATALOG_ = [
-  { id: 'chutao-lianticun', site_status: '上架中', featured: 'TRUE', sort_order: '1', badge: '新上架', tagline: '沒想到在推理本有戀陪吧', genres: '推理/還原/戀陪', gender_advice: '1女1男', series: '', adapted: 'TRUE', hosts: 'kaike' },
-  { id: 'tongliu-hewu', site_status: '上架中', featured: 'FALSE', sort_order: '2', badge: '新上架', tagline: '玩完之後有東西回不去了', genres: '還原/歡樂/吃瓜', gender_advice: '不限', series: '牛鬼蛇神系列', adapted: 'TRUE', hosts: 'kaike' },
-  { id: 'yaomo-guiguai', site_status: '上架中', featured: 'FALSE', sort_order: '3', badge: '新上架', tagline: '丹丹好吃', genres: '還原/歡樂/吃瓜', gender_advice: '不限', series: '牛鬼蛇神系列', adapted: 'TRUE', hosts: 'kaike' },
-  { id: 'zuolao-chaonengzhe', site_status: '上架中', featured: 'FALSE', sort_order: '4', badge: '', tagline: '超能力當然是用來殺人呀', genres: '推理/歡樂/中二', gender_advice: '不限', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'chutao-lianticun', site_status: '上架中', featured: 'TRUE', sort_order: '1', badge: '新上架', tagline: '沒想到在推理本有戀陪吧', genres: '推理/還原/戀陪', gender_advice_male: '1', gender_advice_female: '1', series: '', adapted: 'TRUE', hosts: 'kaike' },
+  { id: 'tongliu-hewu', site_status: '上架中', featured: 'FALSE', sort_order: '2', badge: '新上架', tagline: '玩完之後有東西回不去了', genres: '還原/歡樂/吃瓜', gender_advice_male: '', gender_advice_female: '', series: '牛鬼蛇神系列', adapted: 'TRUE', hosts: 'kaike' },
+  { id: 'yaomo-guiguai', site_status: '上架中', featured: 'FALSE', sort_order: '3', badge: '新上架', tagline: '丹丹好吃', genres: '還原/歡樂/吃瓜', gender_advice_male: '', gender_advice_female: '', series: '牛鬼蛇神系列', adapted: 'TRUE', hosts: 'kaike' },
+  { id: 'zuolao-chaonengzhe', site_status: '上架中', featured: 'FALSE', sort_order: '4', badge: '', tagline: '超能力當然是用來殺人呀', genres: '推理/歡樂/中二', gender_advice_male: '', gender_advice_female: '', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
   {
-    id: 'diesu', site_status: '上架中', featured: 'TRUE', sort_order: '5', badge: '', tagline: '交錯的人生，但只愛你一人', genres: '推理/還原/沉浸/可反串', gender_advice: '3女2男', series: '', adapted: 'FALSE', hosts: 'kaike',
+    id: 'diesu', site_status: '上架中', featured: 'TRUE', sort_order: '5', badge: '', tagline: '交錯的人生，但只愛你一人', genres: '推理/還原/沉浸/可反串', gender_advice_male: '2', gender_advice_female: '3', series: '', adapted: 'FALSE', hosts: 'kaike',
     author: '小游《請將我深埋》', features: '強設定推理/平行時空', suits: '喜歡設定推理/還原時間線', experience: '新手可', reading_load: '6000字／共同資訊多',
     description: [
       '如何殺死一個死亡回溯者？',
@@ -215,21 +215,21 @@ const SITE_CATALOG_ = [
     ].join('\n\n'),
     curator_note: '平行時空的設定雖然已經在許多故事中被使用了，但這種命運的交錯感依然讓人難忘呢……',
   },
-  { id: 'half-world-deduction', site_status: '上架中', featured: 'TRUE', sort_order: '6', badge: '熱門', tagline: '有瓜吃瓜，邊推邊吃', genres: '推理/建築/城限', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'half-world-deduction', site_status: '上架中', featured: 'TRUE', sort_order: '6', badge: '熱門', tagline: '有瓜吃瓜，邊推邊吃', genres: '推理/建築/城限', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
   // 2026-11-21 從公開試算表「凱克私團」4／5／6 人劇本加入
-  { id: 'toudeng-wanjia', site_status: '上架中', featured: 'FALSE', sort_order: '7', badge: '新上架', tagline: '在劇本殺中玩劇本殺', genres: '推理/還原/搞笑', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'taiwu', site_status: '上架中', featured: 'FALSE', sort_order: '8', badge: '', tagline: '這是一棟有歷史的房子', genres: '推理/還原', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'xiakehou', site_status: '上架中', featured: 'FALSE', sort_order: '9', badge: '', tagline: '女高中生的愛恨', genres: '還原/現代/日式', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'jiaojiao-zhongxue', site_status: '上架中', featured: 'FALSE', sort_order: '10', badge: '', tagline: '在學校裡面走走走走走...', genres: '推理/還原/現代', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'weida-de-yisheng', site_status: '上架中', featured: 'FALSE', sort_order: '11', badge: '熱門', tagline: '又是美好的一天', genres: '情感/歡樂/沉浸', gender_advice: '2女2男', series: '', adapted: 'TRUE', hosts: 'kaike' },
-  { id: 'wo-chaoneng-tuili', site_status: '上架中', featured: 'FALSE', sort_order: '12', badge: '', tagline: '寫作當然要用劇本梗', genres: '推理/歡樂/中二', gender_advice: '不限', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'chao-wunao-guiji', site_status: '上架中', featured: 'FALSE', sort_order: '13', badge: '', tagline: '為甚麼要斬首？因為可以投籃呀！', genres: '推理/歡樂/中二', gender_advice: '不限', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'huiyi-mengyou-zhinan', site_status: '上架中', featured: 'FALSE', sort_order: '14', badge: '', tagline: '校園青春嗎?', genres: '情感/現代/校園', gender_advice: '3女3男', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'weiwen-geming', site_status: '上架中', featured: 'FALSE', sort_order: '15', badge: '新上架', tagline: '就該像動漫裡一樣中二！', genres: '歡樂/機制', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'toto-migong', site_status: '上架中', featured: 'FALSE', sort_order: '16', badge: '', tagline: '這不是殺人建築', genres: '推理/還原/建築', gender_advice: '1女1男', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'baiwuyu-guaitan', site_status: '上架中', featured: 'FALSE', sort_order: '17', badge: '', tagline: '怪談終會成真', genres: '推理/還原/日式', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'hutu-xiongshou', site_status: '上架中', featured: 'FALSE', sort_order: '18', badge: '', tagline: '不靠譜的小SB...小可愛們', genres: '推理/還原/歡樂', gender_advice: '不限', series: '', adapted: 'FALSE', hosts: 'kaike' },
-  { id: 'yeying-buceng-anmian', site_status: '上架中', featured: 'FALSE', sort_order: '19', badge: '', tagline: '有著暗黑癖好的家族故事', genres: '還原/暗黑/沉浸', gender_advice: '1男', series: '', adapted: 'TRUE', hosts: 'kaike' },
+  { id: 'toudeng-wanjia', site_status: '上架中', featured: 'FALSE', sort_order: '7', badge: '新上架', tagline: '在劇本殺中玩劇本殺', genres: '推理/還原/搞笑', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'taiwu', site_status: '上架中', featured: 'FALSE', sort_order: '8', badge: '', tagline: '這是一棟有歷史的房子', genres: '推理/還原', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'xiakehou', site_status: '上架中', featured: 'FALSE', sort_order: '9', badge: '', tagline: '女高中生的愛恨', genres: '還原/現代/日式', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'jiaojiao-zhongxue', site_status: '上架中', featured: 'FALSE', sort_order: '10', badge: '', tagline: '在學校裡面走走走走走...', genres: '推理/還原/現代', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'weida-de-yisheng', site_status: '上架中', featured: 'FALSE', sort_order: '11', badge: '熱門', tagline: '又是美好的一天', genres: '情感/歡樂/沉浸', gender_advice_male: '2', gender_advice_female: '2', series: '', adapted: 'TRUE', hosts: 'kaike' },
+  { id: 'wo-chaoneng-tuili', site_status: '上架中', featured: 'FALSE', sort_order: '12', badge: '', tagline: '寫作當然要用劇本梗', genres: '推理/歡樂/中二', gender_advice_male: '', gender_advice_female: '', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'chao-wunao-guiji', site_status: '上架中', featured: 'FALSE', sort_order: '13', badge: '', tagline: '為甚麼要斬首？因為可以投籃呀！', genres: '推理/歡樂/中二', gender_advice_male: '', gender_advice_female: '', series: '超能宇宙系列', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'huiyi-mengyou-zhinan', site_status: '上架中', featured: 'FALSE', sort_order: '14', badge: '', tagline: '校園青春嗎?', genres: '情感/現代/校園', gender_advice_male: '3', gender_advice_female: '3', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'weiwen-geming', site_status: '上架中', featured: 'FALSE', sort_order: '15', badge: '新上架', tagline: '就該像動漫裡一樣中二！', genres: '歡樂/機制', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'toto-migong', site_status: '上架中', featured: 'FALSE', sort_order: '16', badge: '', tagline: '這不是殺人建築', genres: '推理/還原/建築', gender_advice_male: '1', gender_advice_female: '1', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'baiwuyu-guaitan', site_status: '上架中', featured: 'FALSE', sort_order: '17', badge: '', tagline: '怪談終會成真', genres: '推理/還原/日式', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'hutu-xiongshou', site_status: '上架中', featured: 'FALSE', sort_order: '18', badge: '', tagline: '不靠譜的小SB...小可愛們', genres: '推理/還原/歡樂', gender_advice_male: '', gender_advice_female: '', series: '', adapted: 'FALSE', hosts: 'kaike' },
+  { id: 'yeying-buceng-anmian', site_status: '上架中', featured: 'FALSE', sort_order: '19', badge: '', tagline: '有著暗黑癖好的家族故事', genres: '還原/暗黑/沉浸', gender_advice_male: '1', gender_advice_female: '0', series: '', adapted: 'TRUE', hosts: 'kaike' },
 ];
 
 /**
