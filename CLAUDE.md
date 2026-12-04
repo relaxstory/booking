@@ -1,6 +1,7 @@
 # CLAUDE.md — 預約系統（relaxstory/booking）
 
 Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發計畫見 `docs/plan.md`。
+**接續工作請先讀 `docs/session-handoff.md`（目前進度、待辦、與店主合作方式）。**
 
 ## 兩個 repo 的關係
 
