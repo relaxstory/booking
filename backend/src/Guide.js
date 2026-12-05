@@ -44,6 +44,7 @@ const SCRIPTS_GUIDE_NOTES_ = [
   '・改「預約」欄位：預約系統立即生效。改「官網」欄位：按選單「Re:LAX → 🔄 更新官網」，或等每天 04:13 自動更新。',
   '・欄位順序可以調整（系統依第一列的欄位名稱讀取），但欄位名稱不要改。',
   '・下架：active 改 FALSE（停止預約）、site_status 改「隱藏」（官網不顯示）。不要刪除整列，舊的預約紀錄還會用到。',
+  '・角色簡介在 characters 分頁：一列一個角色（script_id＝劇本 id、order＝順序 1～7、name、description）；角色圖上傳到 relaxstory.github.io 的 src/assets/characters/<劇本 id>/<order>.jpg。',
   '・封面圖不在試算表：上傳到 GitHub relaxstory/relaxstory.github.io 的 src/assets/covers/，檔名＝id（例：diesu.jpg）。',
   '・這個分頁只是說明，可以隨時用選單「Re:LAX → 📖 更新欄位說明」重建。',
 ];

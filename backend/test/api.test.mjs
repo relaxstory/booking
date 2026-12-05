@@ -38,7 +38,7 @@ beforeEach(() => {
 
 test('setup 建立工作表與管理者（不建立劇本）', () => {
   const names = gas.ss.getSheets().map((s) => s.getName());
-  assert.deepEqual(names.sort(), ['admins', 'closures', 'participants', 'passcodes', 'scripts', 'sessions']);
+  assert.deepEqual(names.sort(), ['admins', 'characters', 'closures', 'participants', 'passcodes', 'scripts', 'sessions']);
   assert.equal(gas.rows('admins')[0].email, 'owner@example.com');
   assert.equal(gas.rows('scripts').length, 3);
   gas.run('setup()'); // 可重複執行

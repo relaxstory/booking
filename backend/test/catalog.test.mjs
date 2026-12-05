@@ -131,3 +131,26 @@ test('玩家性別建議：由男女人數組成；只有男、兩格空白、�
   edit('diesu', { gender_advice_male: '2', gender_advice_female: '3' });
   assert.equal(catalog().find((s) => s.id === 'diesu').gender_advice, '3女2男', '新欄有值時優先');
 });
+
+test('catalog：characters 依 order 排序、最多 7 位、只回傳公開欄位', () => {
+  const add = (o) => gas.run(`insert_('characters', ${JSON.stringify(o)})`);
+  add({ script_id: 'chutao-lianticun', order: '2', name: '歸鄉人', description: '男。' });
+  add({ script_id: 'chutao-lianticun', order: '1', name: '外鄉人', description: '' });
+  add({ script_id: 'chutao-lianticun', order: '', name: '無序' });
+  for (let i = 3; i <= 8; i++) add({ script_id: 'chutao-lianticun', order: String(i), name: '角色' + i });
+  add({ script_id: 'chutao-lianticun', order: '9', name: '' }); // 沒名字略過
+  add({ script_id: 'diesu', order: '1', name: '甲' });
+  const all = catalog();
+  const c = all.find((s) => s.id === 'chutao-lianticun').characters;
+  assert.equal(c.length, 7);
+  assert.deepEqual(c[0], { order: 1, name: '外鄉人', description: '' });
+  assert.deepEqual(c[1], { order: 2, name: '歸鄉人', description: '男。' });
+  assert.deepEqual(c.map((x) => x.name).slice(2), ['角色3', '角色4', '角色5', '角色6', '角色7']);
+  assert.equal(all.find((s) => s.id === 'diesu').characters.length, 1);
+  assert.deepEqual(all.find((s) => s.id === 's-sample-1').characters, []);
+});
+
+test('catalog：沒有 characters 分頁時仍可運作', () => {
+  gas.run(`ss_().deleteSheet(ss_().getSheetByName('characters'))`);
+  assert.deepEqual(catalog().find((s) => s.id === 'diesu').characters, []);
+});

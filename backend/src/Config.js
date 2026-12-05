@@ -40,6 +40,8 @@ const SHEETS = {
     'adapted', 'difficulty', 'hosts', 'description',
     'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee',
     'gender_advice_male', 'gender_advice_female'],
+  // 官網劇本詳細頁的「角色簡介」：一列一個角色，script_id 對應 scripts 的 id
+  characters: ['script_id', 'order', 'name', 'description'],
   sessions: ['id', 'type', 'script_id', 'start_at', 'end_at', 'status', 'passcode', 'created_at', 'updated_at', 'admin_note', 'reminded_at', 'requested_host'],
   participants: ['id', 'session_id', 'status', 'is_host', 'name', 'nickname', 'phone', 'email', 'line_id', 'ig', 'count', 'male', 'female', 'note', 'created_at', 'updated_at', 'purged_at'],
   closures: ['id', 'start_at', 'end_at', 'note', 'created_at'],

@@ -142,9 +142,46 @@ function catalogScript_(r) {
   };
 }
 
+/** 每部劇本最多顯示幾位角色 */
+const MAX_CHARACTERS_ = 7;
+
+/**
+ * characters 分頁 → { 劇本 id: [{ order, name, description }] }。
+ * 依 order 排序（空白排最後），每部最多 MAX_CHARACTERS_ 位；分頁不存在時回傳空物件。
+ */
+function charactersByScript_() {
+  const out = {};
+  if (!ss_().getSheetByName('characters')) return out;
+  readAll_('characters').forEach(function (r) {
+    const id = cellText_(r.script_id);
+    const name = cellText_(r.name);
+    if (!id || !name) return;
+    const order = int_(r.order);
+    (out[id] = out[id] || []).push({
+      order: isNaN(order) ? null : order,
+      name: name,
+      description: cellText_(r.description),
+    });
+  });
+  Object.keys(out).forEach(function (id) {
+    out[id] = out[id]
+      .map(function (c, i) { return { c: c, i: i }; })
+      .sort(function (a, b) {
+        const ao = a.c.order === null ? Infinity : a.c.order;
+        const bo = b.c.order === null ? Infinity : b.c.order;
+        return ao - bo || a.i - b.i;
+      })
+      .slice(0, MAX_CHARACTERS_)
+      .map(function (x) { return x.c; });
+  });
+  return out;
+}
+
 function handleCatalog_() {
+  const chars = charactersByScript_();
   const scripts = readAll_('scripts')
     .map(catalogScript_)
     .filter(function (s) { return s.id && s.name && s.site_status !== '隱藏'; });
+  scripts.forEach(function (s) { s.characters = chars[s.id] || []; });
   return { ok: true, scripts: scripts };
 }
