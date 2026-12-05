@@ -71,10 +71,10 @@ npx.cmd clasp update-deployment <部署 ID>     ← 只有對外 API 有改時�
 **2026-12-05：角色簡介**
 - 試算表新增 `characters` 分頁（已用連接器建立，填入出逃連體村 5 位角色，description 空白待店主填）。
 - 後端 catalog 附上 `characters`；官網詳細頁在「故事簡介」下方顯示「角色簡介」（圓形頭像＋名字＋介紹）。
+- 後端已由店主部署（2026-12-05），官網建置紀錄確認讀到 chutao-lianticun 5 位角色。
 - 角色圖：官網 `src/assets/characters/<劇本 id>/<order>.jpg`。
 
 **待店主在電腦上做**
-- `clasp push` ＋ `clasp update-deployment`：讓 catalog 回傳角色（在這之前官網即時資料沒有角色，區塊自動隱藏）。
 - `clasp push`：讓「`purgeTestData` 也認暱稱 `TEST-`」的修正生效（commit `4763b8f`，不急，下次更新後端時一起）。
 
 **內容待補（店主提供後可用連接器直接填）**
