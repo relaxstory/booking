@@ -78,7 +78,7 @@ npx.cmd clasp update-deployment <部署 ID>     ← 只有對外 API 有改時�
 - `clasp push`：讓「`purgeTestData` 也認暱稱 `TEST-`」的修正生效（commit `4763b8f`，不急，下次更新後端時一起）。
 
 **內容待補（店主提供後可用連接器直接填）**
-- 上面 4 部新劇本的資料與封面。
+- 上面 4 部新劇本的資料（封面已上傳，2026-12-05）。
 - 角色介紹（`characters` 分頁 description）、角色圖、其他劇本的角色。
 - 部分劇本的 `tagline`（例：妖魔鬼怪目前空白）、`author`、`curator_note`、`suits`／`experience`／`reading_load`。
 - `hosts` 欄：同流合屋、妖魔鬼怪已有 `kaike, zhizhi`，其他多為 `kaike`；影響預約表單「指定主持人」的選項。
