@@ -74,7 +74,11 @@ npx.cmd clasp update-deployment <部署 ID>     ← 只有對外 API 有改時�
 - 後端已由店主部署（2026-12-05），官網建置紀錄確認讀到 chutao-lianticun 5 位角色。
 - 角色圖：官網 `src/assets/characters/<劇本 id>/<order>.jpg`。
 
+**2026-12-07：主持人 GM／NPC 標籤**
+- `scripts` 新增 `npc_hosts` 欄；catalog 回傳 `npc_hosts`；官網詳細頁主持人名字旁顯示 GM（`hosts`）／NPC（`npc_hosts`）。
+
 **待店主在電腦上做**
+- `clasp push` ＋ `clasp update-deployment` ＋ 編輯器執行 `setup`（新增 `npc_hosts` 欄）；之後在 `npc_hosts` 填代號。
 - `clasp push`：讓「`purgeTestData` 也認暱稱 `TEST-`」的修正生效（commit `4763b8f`，不急，下次更新後端時一起）。
 
 **內容待補（店主提供後可用連接器直接填）**

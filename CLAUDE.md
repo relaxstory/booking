@@ -43,7 +43,7 @@ Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發
   ```bash
   cd backend && node --input-type=module -e "import { createGas } from './test/gas-mock.mjs'; const g=createGas(new Date().toISOString()); g.run('setup()'); g.run('importOfficialScripts()'); g.run('importSiteCatalog()'); console.log(JSON.stringify(g.get({action:'catalog'}), null, 2))" > ../../relaxstory.github.io/src/data/catalog.snapshot.json
   ```
-- **主持人**：代號→名字的對照在 `backend/src/Config.js` 的 `HOSTS`（預約表單「指定主持人」、後台、通知信用）。新增主持人時，這裡和官網 `src/content/hosts/` 都要加。劇本可指定的主持人＝試算表 `scripts` 的 `hosts` 欄；預約時指定的主持人存在 `sessions.requested_host`。
+- **主持人**：代號→名字的對照在 `backend/src/Config.js` 的 `HOSTS`（預約表單「指定主持人」、後台、通知信用）。新增主持人時，這裡和官網 `src/content/hosts/` 都要加。劇本可指定的主持人＝試算表 `scripts` 的 `hosts` 欄（也是官網的 GM 標籤；`npc_hosts` 欄＝官網的 NPC 標籤，預約系統不用）；預約時指定的主持人存在 `sessions.requested_host`。
 - Apps Script 所有檔案共用全域範圍：新增函式／常數前確認名稱沒被用過（`backend/test/globals.test.mjs` 會檢查）。
 
 ## 協作規則

@@ -16,7 +16,7 @@ const edit = (id, fields) =>
 
 test('setup 會補上官網目錄欄位', () => {
   const header = gas.rows('scripts')[0];
-  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee', 'gender_advice_male', 'gender_advice_female']) {
+  for (const k of ['site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'series', 'adapted', 'difficulty', 'hosts', 'description', 'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee', 'gender_advice_male', 'gender_advice_female', 'npc_hosts']) {
     assert.ok(k in header, k);
   }
 });
@@ -153,4 +153,12 @@ test('catalog：characters 依 order 排序、最多 7 位、只回傳公開欄�
 test('catalog：沒有 characters 分頁時仍可運作', () => {
   gas.run(`ss_().deleteSheet(ss_().getSheetByName('characters'))`);
   assert.deepEqual(catalog().find((s) => s.id === 'diesu').characters, []);
+});
+
+test('catalog：npc_hosts 拆成陣列，空白為 []', () => {
+  edit('diesu', { hosts: 'kaike, zhizhi', npc_hosts: 'zhizhi、daidai' });
+  const d = catalog().find((s) => s.id === 'diesu');
+  assert.deepEqual(d.hosts, ['kaike', 'zhizhi']);
+  assert.deepEqual(d.npc_hosts, ['zhizhi', 'daidai']);
+  assert.deepEqual(catalog().find((s) => s.id === 's-sample-1').npc_hosts, []);
 });

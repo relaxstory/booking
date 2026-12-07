@@ -39,7 +39,7 @@ const SHEETS = {
     'site_status', 'featured', 'sort_order', 'badge', 'tagline', 'genres', 'series',
     'adapted', 'difficulty', 'hosts', 'description',
     'author', 'features', 'suits', 'experience', 'reading_load', 'curator_note', 'host_fee', 'presentation_fee',
-    'gender_advice_male', 'gender_advice_female'],
+    'gender_advice_male', 'gender_advice_female', 'npc_hosts'],
   // 官網劇本詳細頁的「角色簡介」：一列一個角色，script_id 對應 scripts 的 id
   characters: ['script_id', 'order', 'name', 'description'],
   sessions: ['id', 'type', 'script_id', 'start_at', 'end_at', 'status', 'passcode', 'created_at', 'updated_at', 'admin_note', 'reminded_at', 'requested_host'],

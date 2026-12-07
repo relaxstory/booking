@@ -38,6 +38,7 @@ const SCRIPTS_GUIDE_ = [
   ['presentation_fee', '官網', '劇本呈現費', '文字；同上', '每人 NT$ 250'],
   ['gender_advice_male', '官網', '玩家性別建議：男', '數字；male／female 兩格都空白＝不限（只建議男性時，女填 0）', '2'],
   ['gender_advice_female', '官網', '玩家性別建議：女', '數字；同上', '3'],
+  ['npc_hosts', '官網', '擔任 NPC 的主持人', '在這本可以當 NPC 的人的代號，多位用 , 分隔；沒有 NPC 留空。官網主持人區會標示 GM（hosts 欄）／NPC（這欄）', 'zhizhi'],
 ];
 
 const SCRIPTS_GUIDE_NOTES_ = [

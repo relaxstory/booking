@@ -129,6 +129,7 @@ function catalogScript_(r) {
     adapted: bool_(r.adapted),
     difficulty: difficulty >= 1 && difficulty <= 5 ? difficulty : null,
     hosts: splitList_(r.hosts),
+    npc_hosts: splitList_(r.npc_hosts),
     price: cellText_(r.price) === '' || isNaN(Number(r.price)) ? null : Number(r.price),
     description: cellText_(r.description),
     author: cellText_(r.author),
