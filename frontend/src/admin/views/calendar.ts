@@ -1,5 +1,9 @@
 import { h } from '../../dom.ts';
-import { axisLength, DAY_START, splitByDay, type Segment } from '../../layout.ts';
+import { splitByDay, type Segment } from '../../layout.ts';
+
+/** 後台週檢視：一欄＝一個日曆日，固定顯示 00:00–隔日 00:00 */
+const WEEK_START = 0;
+const WEEK_LEN = 24 * 60;
 import { DAY_MS, dateLabel, dayNum, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../../time.ts';
 import { OCCUPYING, type AdminApp } from '../app.ts';
 import type { AdminClosure, AdminSession } from '../api.ts';
@@ -108,8 +112,8 @@ export function renderCalendar(app: AdminApp): HTMLElement {
 function renderWeek(app: AdminApp): HTMLElement {
   const days = Array.from({ length: 7 }, (_, i) => app.anchor + i);
   if (app.selectedDay < days[0] || app.selectedDay > days[6]) app.selectedDay = days[0];
-  const byDay = splitByDay(itemsOf(app), days[0], days[6]);
-  const axis = axisLength(byDay.values());
+  const byDay = splitByDay(itemsOf(app), days[0], days[6], WEEK_START);
+  const axis = WEEK_LEN;
   const hours: number[] = [];
   for (let m = 0; m <= axis; m += 60) hours.push(m);
 
@@ -158,7 +162,7 @@ function renderWeek(app: AdminApp): HTMLElement {
       col.addEventListener('click', (ev) => {
         if (ev.target !== col) return;
         const rect = col.getBoundingClientRect();
-        const min = DAY_START + Math.floor(((ev.clientY - rect.top) / (rect.height / axis)) / 30) * 30;
+        const min = WEEK_START + Math.floor(((ev.clientY - rect.top) / (rect.height / axis)) / 30) * 30;
         openSessionForm(app, { prefill: { day, start: Math.min(19 * 60, Math.max(9 * 60, min)) } });
       });
     }
@@ -168,7 +172,7 @@ function renderWeek(app: AdminApp): HTMLElement {
   wrap.append(h('div', { class: 'grid', style: `--axis:${axis}` },
     head,
     h('div', { class: 'grid-body' },
-      h('div', { class: 'gutter' }, hours.map((m) => h('span', { class: 'hour', style: `--at:${m}` }, minToHm((m + DAY_START) % 1440)))),
+      h('div', { class: 'gutter' }, hours.map((m) => h('span', { class: 'hour', style: `--at:${m}` }, minToHm((m + WEEK_START) % 1440)))),
       cols,
     ),
   ));
