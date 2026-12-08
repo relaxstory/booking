@@ -28,7 +28,13 @@ export function openClosureForm(app: AdminApp, prefill: { day: number; start?: n
   const { dialog, body } = openDialog('新增關閉時段');
   const start = prefill.start ?? 9 * 60;
   const endAbs = prefill.start === undefined ? prefill.day * 1440 + 23 * 60 : prefill.day * 1440 + start + 120;
-  const timeIn = (value: string) => input({ type: 'time', step: 1800, value });
+  // 用下拉選單而非 <input type="time">：手機的時間輸入會依系統設定顯示「上午／下午」，這裡固定 24 小時制
+  const timeIn = (value: string) => {
+    const opts = Array.from({ length: 48 }, (_, i) => minToHm(i * 30));
+    if (!opts.includes(value)) opts.push(value);
+    opts.sort();
+    return h('select', null, opts.map((t) => h('option', { value: t, selected: t === value }, t)));
+  };
   const submit = h('button', { class: 'primary-btn wide', type: 'submit' }, '新增');
   const form = h('form', { class: 'form', novalidate: true },
     h('p', { class: 'form-error', role: 'alert' }),
