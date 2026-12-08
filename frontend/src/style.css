@@ -384,6 +384,9 @@ button:disabled {
 .hour:first-child {
   transform: none;
 }
+.hour:last-child {
+  transform: translateY(-100%); /* 最後一個刻度（前台 00:00）不要超出時間表底部 */
+}
 .day-col {
   position: relative;
   height: calc(var(--axis) * var(--ppm));

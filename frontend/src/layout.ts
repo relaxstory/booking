@@ -25,19 +25,19 @@ export interface Segment<T extends Timed = Timed> {
 }
 
 /** 把區塊切成各營業日的片段，只保留 [fromDay, toDay] 內的 */
-export function splitByDay<T extends Timed>(blocks: T[], fromDay: number, toDay: number): Map<number, Segment<T>[]> {
+export function splitByDay<T extends Timed>(blocks: T[], fromDay: number, toDay: number, dayStart = DAY_START): Map<number, Segment<T>[]> {
   const out = new Map<number, Segment<T>[]>();
   for (let d = fromDay; d <= toDay; d++) out.set(d, []);
   for (const block of blocks) {
     const a = absOf(block.start_at);
     const b = absOf(block.end_at);
     if (b <= a) continue;
-    const first = Math.floor((a - DAY_START) / 1440);
-    const last = Math.floor((b - 1 - DAY_START) / 1440);
+    const first = Math.floor((a - dayStart) / 1440);
+    const last = Math.floor((b - 1 - dayStart) / 1440);
     for (let d = first; d <= last; d++) {
       const list = out.get(d);
       if (!list) continue;
-      const dayStartAbs = d * 1440 + DAY_START;
+      const dayStartAbs = d * 1440 + dayStart;
       list.push({
         block,
         day: d,
@@ -51,6 +51,20 @@ export function splitByDay<T extends Timed>(blocks: T[], fromDay: number, toDay:
     }
   }
   for (const list of out.values()) list.sort((x, y) => x.start - y.start);
+  return out;
+}
+
+/**
+ * 只保留時間軸 [0, len) 內的部分（前台固定顯示 08:00–24:00 用）；
+ * 被切掉下半段的區塊標成 cutAfter，時間文字仍顯示完整時段。
+ */
+export function clipSegments<T extends Timed>(byDay: Map<number, Segment<T>[]>, len: number): Map<number, Segment<T>[]> {
+  const out = new Map<number, Segment<T>[]>();
+  for (const [day, list] of byDay) {
+    out.set(day, list
+      .filter((s) => s.start < len)
+      .map((s) => (s.end > len ? { ...s, end: len, cutAfter: true } : s)));
+  }
   return out;
 }
 

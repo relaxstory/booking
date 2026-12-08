@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Block } from '../src/api.ts';
-import { axisLength, splitByDay, startOptions } from '../src/layout.ts';
+import { axisLength, clipSegments, splitByDay, startOptions } from '../src/layout.ts';
 import { dayNum, durationLabel, mondayOf, rangeLabel, weekdayOf } from '../src/time.ts';
 
 const D = dayNum('2026-11-20'); // 星期五
@@ -69,4 +69,21 @@ test('文字格式', () => {
   assert.equal(rangeLabel(D * 1440 + 840, D * 1440 + 1080), '14:00–18:00');
   assert.equal(rangeLabel(D * 1440 + 1140, D * 1440 + 1500), '19:00–隔天 01:00');
   assert.equal(rangeLabel(D * 1440 + 1140, D * 1440 + 1440), '19:00–24:00');
+});
+
+test('前台 08:00–24:00：從 08:00 起算，超出 24:00 的部分切掉並標 cutAfter', () => {
+  const blocks = [
+    session('2026-11-20 08:00', '2026-11-20 10:00'),
+    session('2026-11-20 21:00', '2026-11-21 01:30'), // 跨午夜
+    session('2026-11-21 00:30', '2026-11-21 03:00'), // 全在 24:00 之後 → 不顯示
+    session('2026-11-21 07:00', '2026-11-21 09:00'), // 跨 08:00 → 隔天欄的 08:00–09:00
+  ];
+  const m = clipSegments(splitByDay(blocks, D, D + 1, 8 * 60), 16 * 60);
+  const day = m.get(D)!;
+  assert.equal(day.length, 2);
+  assert.deepEqual([day[0].start, day[0].end, day[0].cutAfter], [0, 120, false]);
+  assert.deepEqual([day[1].start, day[1].end, day[1].cutAfter], [13 * 60, 16 * 60, true]);
+  const next = m.get(D + 1)!;
+  assert.equal(next.length, 1);
+  assert.deepEqual([next[0].start, next[0].end, next[0].cutBefore], [0, 60, true]);
 });

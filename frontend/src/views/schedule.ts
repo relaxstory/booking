@@ -1,7 +1,11 @@
 import type { App } from '../app.ts';
 import type { Block, SessionBlock } from '../api.ts';
 import { clear, h } from '../dom.ts';
-import { axisLength, DAY_START, splitByDay, type Segment } from '../layout.ts';
+import { clipSegments, splitByDay, type Segment } from '../layout.ts';
+
+/** 前台時間表固定顯示 08:00–24:00；超出的部分不畫（區塊上仍顯示完整時段） */
+const VIEW_START = 8 * 60;
+const VIEW_LEN = 16 * 60;
 import { dateLabel, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../time.ts';
 import { dateJump } from './dateJump.ts';
 import { openBooking } from './booking.ts';
@@ -94,8 +98,8 @@ export function renderSchedule(app: App): HTMLElement {
 }
 
 function renderGrid(app: App, days: number[], blocks: Block[]): HTMLElement {
-  const byDay = splitByDay(blocks, days[0], days[6]);
-  const axis = axisLength(byDay.values());
+  const byDay = clipSegments(splitByDay(blocks, days[0], days[6], VIEW_START), VIEW_LEN);
+  const axis = VIEW_LEN;
   const hours: number[] = [];
   for (let m = 0; m <= axis; m += 60) hours.push(m);
 
@@ -110,7 +114,7 @@ function renderGrid(app: App, days: number[], blocks: Block[]): HTMLElement {
   );
 
   const gutter = h('div', { class: 'gutter' },
-    hours.map((m) => h('span', { class: 'hour', style: `--at:${m}` }, minToHm((m + DAY_START) % 1440))),
+    hours.map((m) => h('span', { class: 'hour', style: `--at:${m}` }, minToHm((m + VIEW_START) % 1440))),
   );
 
   const cols = days.map((d) => {
@@ -126,7 +130,7 @@ function renderGrid(app: App, days: number[], blocks: Block[]): HTMLElement {
         if (ev.target !== col) return;
         const rect = col.getBoundingClientRect();
         const ppm = rect.height / axis;
-        const min = DAY_START + Math.floor((ev.clientY - rect.top) / ppm / 30) * 30;
+        const min = VIEW_START + Math.floor((ev.clientY - rect.top) / ppm / 30) * 30;
         const start = Math.min(19 * 60, Math.max(9 * 60, min));
         openBooking(app, { date: d, start });
       });
