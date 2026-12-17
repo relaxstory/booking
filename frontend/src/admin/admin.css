@@ -627,3 +627,9 @@ h2 .count {
 form:not(.contact-optional) .contact-optional-note {
   display: none;
 }
+
+/* 凱克行程表的忙碌時段：唯讀、虛線框，與手動關閉時段區分 */
+.block-kac {
+  border-style: dashed;
+  opacity: 0.75;
+}

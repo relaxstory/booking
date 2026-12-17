@@ -251,6 +251,10 @@ function handleAdminLoad_(p, admin) {
     }),
     sessions: outSessions,
     closures: outClosures,
+    // 凱克行程表上的行程（只有時間；前台顯示為不開放，後台僅供參考，可在上面建立場次）
+    kac_busy: kacBusyInRange_(rangeStart, rangeEnd).map(function (b) {
+      return { start_at: absToStr_(b.start), end_at: absToStr_(b.end) };
+    }),
     passcodes: passcodes,
     rules: publicRules_(),
   };

@@ -46,6 +46,13 @@ Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發
 - **主持人**：代號→名字的對照在 `backend/src/Config.js` 的 `HOSTS`（預約表單「指定主持人」、後台、通知信用）。新增主持人時，這裡和官網 `src/content/hosts/` 都要加。劇本可指定的主持人＝試算表 `scripts` 的 `hosts` 欄（也是官網的 GM 標籤；`npc_hosts` 欄＝官網的 NPC 標籤，預約系統不用）；預約時指定的主持人存在 `sessions.requested_host`。
 - Apps Script 所有檔案共用全域範圍：新增函式／常數前確認名稱沒被用過（`backend/test/globals.test.mjs` 會檢查）。
 
+## 凱克行程表連動
+
+- `backend/src/Kac.js`：讀 `relaxstory/kac-schedule` 的公開 API（`?action=events`），凱克有行程的時段 → 前台「不開放」＋玩家預約被擋（`assertKacFree_`）；後台不擋，只在時間表顯示唯讀的「凱克行程」（`admin_load` 的 `kac_busy`）。
+- `KAC_IGNORE_CATS`（目前 `凱克私團`）的行程不擋：私團本來就要在預約系統建立場次。
+- 前台不回傳行程內容（只有起訖時間）；讀取失敗時沿用 6 小時內的最後成功資料，再不行就不擋。
+- 測試用 `gas.setKac(events)` 設定假行程（`backend/test/kac.test.mjs`）。
+
 ## 協作規則
 
 - 開始前 `git pull`，完成後立刻 commit + push；同一時間只在一個地方改本 repo。

@@ -37,6 +37,12 @@ post({ action: 'join', session_id: g.session_id, ...person('路人甲', 2, 0, 2,
 book(d(5), '12:00', 'half-world-deduction', person('夜貓', 3, 2, 1));
 run(`insert_('closures', { id: 'demo-c1', start_at: '${d(4)} 09:00', end_at: '${d(4)} 13:00', note: '店休（整理場地）', created_at: '' })`);
 run('generatePasscode_()');
+// 凱克行程表（示範）：第 2 天晚上有行程、第 6 天整天；凱克私團不會出現
+run(`kacFetchText_ = function () { return ${JSON.stringify(JSON.stringify({ ok: true, events: [
+  { date: d(2), start: '19:00', end: '23:00', cat: '忙碌', busy: true },
+  { date: d(6), start: '', end: '', cat: '忙碌', busy: true },
+  { date: d(1), start: '19:00', end: '22:00', cat: '凱克私團' },
+] }))}; };`);
 
 export async function mockAdminPost(payload: object): Promise<object> {
   await new Promise((r) => setTimeout(r, 350));

@@ -74,6 +74,8 @@ export interface AdminData {
   scripts: AdminScript[];
   sessions: AdminSession[];
   closures: AdminClosure[];
+  /** 凱克行程表上的忙碌時段（唯讀；前台顯示為不開放） */
+  kac_busy?: { start_at: string; end_at: string }[];
   passcodes: AdminPasscode[];
   rules: Rules;
 }

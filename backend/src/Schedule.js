@@ -76,14 +76,21 @@ function handleSchedule_(p) {
   const joined = joinedTotals_(readAll_('participants'));
   const blocks = [];
 
+  const taken = []; // 已有場次與關閉時段（凱克行程不在這些上面重複畫）
   readAll_('sessions').forEach(function (s) {
     if (OCCUPYING_STATUSES.indexOf(s.status) < 0) return;
     if (!overlaps(strToAbs_(s.start_at), strToAbs_(s.end_at))) return;
     blocks.push(publicSessionBlock_(s, scripts[s.script_id], joined[s.id]));
+    taken.push({ start: strToAbs_(s.start_at), end: strToAbs_(s.end_at) });
   });
   readAll_('closures').forEach(function (c) {
     if (!overlaps(strToAbs_(c.start_at), strToAbs_(c.end_at))) return;
     blocks.push({ kind: 'closure', start_at: c.start_at, end_at: c.end_at });
+    taken.push({ start: strToAbs_(c.start_at), end: strToAbs_(c.end_at) });
+  });
+  // 凱克行程：前台一樣只顯示「不開放」
+  kacBusyInRange_(rangeStart, rangeEnd, taken).forEach(function (b) {
+    blocks.push({ kind: 'closure', start_at: absToStr_(b.start), end_at: absToStr_(b.end) });
   });
 
   blocks.sort(function (a, b) {

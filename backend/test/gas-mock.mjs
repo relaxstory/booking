@@ -30,6 +30,12 @@ export function createGas(now) {
   vm.runInContext(src, ctx);
   ctx.now_ = () => new Date(current);
   ctx.googleClientId_ = () => MOCK_CLIENT_ID;
+  // 凱克行程表：預設沒有行程（kac.test.mjs 以 setKac 設定）
+  let kacText = JSON.stringify({ ok: true, events: [] });
+  ctx.kacFetchText_ = () => {
+    if (kacText instanceof Error) throw kacText;
+    return kacText;
+  };
 
   return {
     ss,
@@ -40,6 +46,11 @@ export function createGas(now) {
     setup() {
       vm.runInContext('setup()', ctx);
       vm.runInContext(`${JSON.stringify(SAMPLE_SCRIPTS)}.forEach(function (s) { insert_('scripts', s); })`, ctx);
+    },
+    /** 設定凱克行程表 API 的回應（events 陣列，或 Error 模擬讀取失敗），並清掉快取 */
+    setKac(events) {
+      kacText = events instanceof Error ? events : JSON.stringify({ ok: true, events });
+      cache.delete('kac:events');
     },
     setNow(iso) {
       current = new Date(iso);

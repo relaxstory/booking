@@ -41,6 +41,7 @@ function handleBook_(p) {
     const start = day * 1440 + startMin;
     const end = start + script.duration_min;
     assertNoConflict_(start, end, null);
+    assertKacFree_(start, end); // 凱克行程表上有行程的時段不開放（Kac.js）
 
     const pc = passcode ? findUsablePasscode_(passcode) : null;
     const type = full ? 'private' : 'group';

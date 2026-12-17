@@ -77,6 +77,12 @@ npx.cmd clasp update-deployment <部署 ID>     ← 只有對外 API 有改時�
 **2026-12-07：主持人 GM／NPC 標籤**
 - `scripts` 新增 `npc_hosts` 欄；catalog 回傳 `npc_hosts`；官網詳細頁主持人名字旁顯示 GM（`hosts`）／NPC（`npc_hosts`）。
 
+**2026-12-17：凱克行程表連動（方案 A）**
+- 後端 `backend/src/Kac.js` 讀凱克行程表的公開 API（`relaxstory/kac-schedule`，`?action=events`）：凱克有行程的時段，前台顯示「不開放」、玩家預約被擋；**`凱克私團` 類別不擋**（私團請照常在預約系統建立場次）。
+- 後台不受限（可照常建立場次）；後台時間表以灰色虛線「凱克行程」區塊顯示（唯讀）。
+- 快取 5 分鐘；讀不到行程表時沿用 6 小時內最後一次成功的資料，再不行就不擋（不讓預約系統壞掉）。
+- **需要店主在電腦上 `clasp push` + `update-deployment` 才生效**（不需要跑 `setup`）。
+
 **待店主在電腦上做**
 - `clasp push` ＋ `clasp update-deployment` ＋ 編輯器執行 `setup`（新增 `npc_hosts` 欄）；之後在 `npc_hosts` 填代號。
 - `clasp push`：讓「`purgeTestData` 也認暱稱 `TEST-`」的修正生效（commit `4763b8f`，不急，下次更新後端時一起）。

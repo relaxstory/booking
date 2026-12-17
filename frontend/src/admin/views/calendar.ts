@@ -17,6 +17,8 @@ interface Item {
   end_at: string;
   session?: AdminSession;
   closure?: AdminClosure;
+  /** 凱克行程表的忙碌時段（唯讀） */
+  kac?: true;
 }
 
 function itemsOf(app: AdminApp): Item[] {
@@ -24,6 +26,7 @@ function itemsOf(app: AdminApp): Item[] {
   return [
     ...d.sessions.filter((s) => OCCUPYING.includes(s.status)).map((s) => ({ start_at: s.start_at, end_at: s.end_at, session: s })),
     ...d.closures.map((c) => ({ start_at: c.start_at, end_at: c.end_at, closure: c })),
+    ...(d.kac_busy ?? []).map((k) => ({ start_at: k.start_at, end_at: k.end_at, kac: true as const })),
   ];
 }
 
@@ -102,8 +105,9 @@ export function renderCalendar(app: AdminApp): HTMLElement {
     h('div', { class: 'legend' },
       ...(['confirmed', 'pending', 'recruiting'] as const).map((st) => h('span', { class: 'legend-item' }, h('span', { class: `swatch ${STATUS_CLASS[st]}` }), STATUS_LABEL[st])),
       h('span', { class: 'legend-item' }, h('span', { class: 'swatch block-closure' }), '關閉時段'),
+      h('span', { class: 'legend-item' }, h('span', { class: 'swatch block-closure block-kac' }), '凱克行程'),
     ),
-    h('p', { class: 'help' }, '點選空白處新增場次；點選區塊查看詳細。拼團待確認不佔用時段，請到「待處理」查看。'),
+    h('p', { class: 'help' }, '點選空白處新增場次；點選區塊查看詳細。拼團待確認不佔用時段，請到「待處理」查看。「凱克行程」來自凱克行程表（凱克私團除外），前台顯示為不開放，要改請到行程表修改。'),
   );
 }
 
@@ -185,6 +189,12 @@ function renderBlock(app: AdminApp, seg: Segment<Item>): HTMLElement {
   const cut = `${seg.cutBefore ? ' cut-before' : ''}${seg.cutAfter ? ' cut-after' : ''}`;
   const time = rangeLabel(seg.startAbs, seg.endAbs);
   const onclick = () => openItem(app, it);
+  if (it.kac) {
+    return h('div', { class: `block block-closure block-kac${cut}`, style, title: '凱克行程表上有行程，前台顯示為不開放' },
+      h('span', { class: 'block-title' }, '凱克行程'),
+      h('span', { class: 'block-time' }, time),
+    );
+  }
   if (it.closure) {
     return h('button', { type: 'button', class: `block block-closure is-clickable${cut}`, style, onclick },
       h('span', { class: 'block-title' }, '關閉時段'),
@@ -206,8 +216,14 @@ function renderBlock(app: AdminApp, seg: Segment<Item>): HTMLElement {
 
 function itemLine(app: AdminApp, seg: Segment<Item>, withStatus: boolean): HTMLElement {
   const it = seg.block;
-  const cls = it.closure ? 'block-closure' : STATUS_CLASS[it.session!.status];
   const start = seg.cutBefore ? '…' : minToHm(seg.startAbs % 1440);
+  if (it.kac) {
+    return h('div', { class: 'm-item block-closure block-kac' },
+      h('span', { class: 'm-time' }, start),
+      h('span', { class: 'm-name' }, '凱克行程'),
+    );
+  }
+  const cls = it.closure ? 'block-closure' : STATUS_CLASS[it.session!.status];
   return h('button', { type: 'button', class: `m-item ${cls}`, onclick: () => openItem(app, it) },
     h('span', { class: 'm-time' }, start),
     h('span', { class: 'm-name' }, it.closure ? `關閉${it.closure.note ? `・${it.closure.note}` : ''}` : it.session!.script_name),
