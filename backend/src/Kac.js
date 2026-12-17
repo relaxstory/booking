@@ -7,13 +7,17 @@
  *
  * 類別在 KAC_IGNORE_CATS 的行程（凱克私團）不擋。
  * 讀的是行程表的公開 API（私人類別只回傳「忙碌」與時間），只取時間，不存任何內容。
- * 讀不到時不擋（以免整個預約系統無法使用），並沿用最近一次成功讀到的資料（最多 6 小時）。
+ * 讀不到時沿用最近一次成功讀到的資料（存在指令碼屬性，不會過期），已關閉的時段維持關閉；
+ * 從沒讀成功過才不擋（以免整個預約系統無法使用）。
  */
 
 /** 行程表公開 API（與 kac-schedule 的 config.js API_URL 相同；公開網址，非密鑰）。留空即停用連動。 */
 const KAC_SCHEDULE_URL = 'https://script.google.com/macros/s/AKfycbyZLINuK1MwKZlBGlKs-mtqttUYLq0mk6_WjAChBY0shc9RwYMxiE7X0961ElyQh-jnZw/exec?action=events';
-const KAC_CACHE_SEC = 300; // 5 分鐘內重複使用
-const KAC_LAST_GOOD_SEC = 6 * 3600; // 讀不到時沿用的舊資料保留時間
+const KAC_CACHE_SEC = 300; // 5 分鐘內重複使用（玩家開頁面時才讀，最多每 5 分鐘一次）
+/** 最後一次成功的資料存在指令碼屬性（單一值上限 9 KB，分段存） */
+const KAC_LAST_PREFIX = 'KAC_LAST_';
+const KAC_LAST_CHUNK = 8000;
+const KAC_LAST_MAX_CHUNKS = 40;
 const KAC_LABEL = '凱克行程';
 /** 這些類別的行程不擋預約（例：凱克私團本身就是在店裡開的場次，已登錄在預約系統） */
 const KAC_IGNORE_CATS = ['凱克私團'];
@@ -40,16 +44,52 @@ function kacEvents_() {
       return { date: String(e.date || ''), start: String(e.start || ''), end: String(e.end || '') };
     });
     const text = JSON.stringify(slim);
-    if (text.length < 95000) {
-      cache.put('kac:events', text, KAC_CACHE_SEC);
-      cache.put('kac:last', text, KAC_LAST_GOOD_SEC);
-    }
+    if (text.length < 95000) cache.put('kac:events', text, KAC_CACHE_SEC);
+    kacSaveLast_(slim);
     return slim;
   } catch (err) {
-    console.warn('讀不到凱克行程表：' + err);
-    const last = cache.get('kac:last');
-    return last ? JSON.parse(last) : [];
+    console.warn('讀不到凱克行程表，改用最後一次成功的資料：' + err);
+    const last = kacLoadLast_();
+    if (last) cache.put('kac:events', JSON.stringify(last), 60); // 1 分鐘後再試
+    return last || [];
   }
+}
+
+/** 存最後一次成功的資料（只存昨天以後的行程；格式 日期,開始,結束;…） */
+function kacSaveLast_(events) {
+  const from = dayNum_(todayStr_()) - 1;
+  const text = events.filter(function (e) {
+    const d = dayNum_(e.date);
+    return d !== null && d >= from;
+  }).map(function (e) { return [e.date, e.start, e.end].join(','); }).join(';');
+  const chunks = [];
+  for (let i = 0; i < text.length; i += KAC_LAST_CHUNK) chunks.push(text.slice(i, i + KAC_LAST_CHUNK));
+  if (chunks.length > KAC_LAST_MAX_CHUNKS) {
+    console.warn('凱克行程表資料過大，未更新備份');
+    return;
+  }
+  try {
+    const kv = {};
+    kv[KAC_LAST_PREFIX + 'N'] = String(chunks.length);
+    chunks.forEach(function (c, i) { kv[KAC_LAST_PREFIX + i] = c; });
+    PropertiesService.getScriptProperties().setProperties(kv);
+  } catch (err) {
+    console.warn('凱克行程表備份失敗：' + err);
+  }
+}
+
+/** 讀最後一次成功的資料；從沒成功過回傳 null */
+function kacLoadLast_() {
+  const props = PropertiesService.getScriptProperties();
+  const raw = props.getProperty(KAC_LAST_PREFIX + 'N');
+  if (raw === null) return null;
+  const n = Number(raw) || 0;
+  let text = '';
+  for (let i = 0; i < n; i++) text += props.getProperty(KAC_LAST_PREFIX + i) || '';
+  return text ? text.split(';').map(function (row) {
+    const p = row.split(',');
+    return { date: p[0] || '', start: p[1] || '', end: p[2] || '' };
+  }) : [];
 }
 
 /**

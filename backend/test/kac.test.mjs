@@ -64,11 +64,29 @@ test('後台：顯示凱克行程，但建立場次不受限', () => {
   assert.equal(r.ok, true, JSON.stringify(r));
 });
 
-test('讀不到行程表：沿用上次成功的資料；從沒成功過就不擋', () => {
+test('讀不到行程表：一直沿用上次成功的資料（不會過期）；從沒成功過就不擋', () => {
   gas.setKac(new Error('timeout'));
   assert.equal(closures('2026-11-20', '2026-11-20').length, 0);
-  gas.setKac([{ date: '2026-11-20', start: '14:00', end: '18:00', cat: '忙碌', busy: true }]);
-  assert.equal(closures('2026-11-20', '2026-11-20').length, 1);
-  gas.setKac(new Error('timeout')); // 5 分鐘快取已清掉，改用 kac:last
-  assert.equal(closures('2026-11-20', '2026-11-20').length, 1);
+  gas.setKac([
+    { date: '2026-11-20', start: '14:00', end: '18:00', cat: '忙碌', busy: true },
+    { date: '2026-11-21', start: '', end: '', cat: '忙碌', busy: true },
+    { date: '2026-10-01', start: '10:00', end: '12:00', cat: '忙碌', busy: true }, // 過去的不必備份
+  ]);
+  assert.equal(closures('2026-11-20', '2026-11-21').length, 2);
+  gas.setKac(new Error('timeout')); // 快取清掉，改用指令碼屬性的備份
+  gas.setNow('2026-11-19T10:00:00+08:00'); // 一天後仍有效
+  assert.deepEqual(closures('2026-11-20', '2026-11-21').map((b) => [b.start_at, b.end_at]), [
+    ['2026-11-20 14:00', '2026-11-20 18:00'],
+    ['2026-11-21 00:00', '2026-11-22 00:00'],
+  ]);
+  assert.equal(book('2026-11-20', '14:00').error, 'conflict');
+});
+
+test('行程很多時分段備份（指令碼屬性單一值上限 9 KB）', () => {
+  const events = [];
+  for (let i = 0; i < 600; i++) events.push({ date: `2027-0${1 + (i % 9)}-${String(1 + (i % 28)).padStart(2, '0')}`, start: '09:00', end: '18:00', cat: '忙碌', busy: true });
+  gas.setKac(events);
+  gas.get({ action: 'schedule', from: '2027-01-01', to: '2027-01-07' });
+  gas.setKac(new Error('timeout'));
+  assert.equal(closures('2027-01-01', '2027-01-07').length, 7); // 01-01〜01-07 每天 09–18（約 14 KB → 分 2 段存）
 });

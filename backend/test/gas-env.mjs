@@ -131,6 +131,7 @@ export const MOCK_CLIENT_ID = 'mock-client-id';
  */
 export function makeGlobals(state) {
   const cache = new Map();
+  const props = new Map();
   /** 寄出的信（MailApp.sendEmail 的參數） */
   const mails = [];
   const triggers = [];
@@ -187,6 +188,20 @@ export function makeGlobals(state) {
           get: (k) => (cache.has(k) ? cache.get(k) : null),
           put: (k, v) => cache.set(k, String(v)),
           remove: (k) => cache.delete(k),
+        }),
+      },
+      PropertiesService: {
+        getScriptProperties: () => ({
+          getProperty: (k) => (props.has(k) ? props.get(k) : null),
+          setProperty(k, v) {
+            // 與 Apps Script 相同：單一值最多 9 KB
+            if (String(v).length > 9 * 1024) throw new Error('Argument too large: value');
+            props.set(k, String(v));
+          },
+          setProperties(obj) {
+            Object.keys(obj).forEach((k) => this.setProperty(k, obj[k]));
+          },
+          deleteProperty: (k) => props.delete(k),
         }),
       },
       UrlFetchApp: {

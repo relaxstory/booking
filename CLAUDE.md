@@ -50,7 +50,7 @@ Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發
 
 - `backend/src/Kac.js`：讀 `relaxstory/kac-schedule` 的公開 API（`?action=events`），凱克有行程的時段 → 前台「不開放」＋玩家預約被擋（`assertKacFree_`）；後台不擋，只在時間表顯示唯讀的「凱克行程」（`admin_load` 的 `kac_busy`）。
 - `KAC_IGNORE_CATS`（目前 `凱克私團`）的行程不擋：私團本來就要在預約系統建立場次。
-- 前台不回傳行程內容（只有起訖時間）；讀取失敗時沿用 6 小時內的最後成功資料，再不行就不擋。
+- 前台不回傳行程內容（只有起訖時間）；行程表最多每 5 分鐘讀一次（有人開前台或預約時才讀）；讀取失敗時沿用最後一次成功的資料（存在指令碼屬性 `KAC_LAST_*`，不會過期），從沒成功過才不擋。
 - 測試用 `gas.setKac(events)` 設定假行程（`backend/test/kac.test.mjs`）。
 
 ## 協作規則
