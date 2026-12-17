@@ -81,7 +81,7 @@ npx.cmd clasp update-deployment <部署 ID>     ← 只有對外 API 有改時�
 - 後端 `backend/src/Kac.js` 讀凱克行程表的公開 API（`relaxstory/kac-schedule`，`?action=events`）：凱克有行程的時段，前台顯示「不開放」、玩家預約被擋；**`凱克私團` 類別不擋**（私團請照常在預約系統建立場次）。
 - 後台不受限（可照常建立場次）；後台時間表以灰色虛線「凱克行程」區塊顯示（唯讀）。
 - 最多每 5 分鐘讀一次行程表；讀不到時一直沿用最後一次成功的資料（存在指令碼屬性，不會過期），已關閉的時段維持關閉。
-- **需要店主在電腦上 `clasp push` + `update-deployment` 才生效**（不需要跑 `setup`）。
+- 後端已由店主部署（2026-12-17），前台「不開放」與後台「凱克行程」皆已確認顯示。
 
 **待店主在電腦上做**
 - `clasp push` ＋ `clasp update-deployment` ＋ 編輯器執行 `setup`（新增 `npc_hosts` 欄）；之後在 `npc_hosts` 填代號。
