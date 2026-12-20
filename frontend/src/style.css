@@ -14,13 +14,14 @@
   --focus: #8a6a3e;
   --error: #b42318;
   --error-bg: #fdecea;
+  --holiday: #c62828; /* 週末、國定假日的日期 */
 
   --sans: 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --serif: 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', serif;
 
-  --booked-bg: #e7eaf1;
-  --booked-edge: #1b2431;
-  --booked-text: #1b2431;
+  --booked-bg: #e3edfb;
+  --booked-edge: #2563c9; /* 已預約：藍色（與深藍主色區分） */
+  --booked-text: #123a78;
   --pending-bg: #fdf3e1;
   --pending-stripe: #f8e4bd;
   --pending-edge: #c98618;
@@ -56,10 +57,11 @@
     --focus: #d4b483;
     --error: #ff8a80;
     --error-bg: #3a1f1d;
+    --holiday: #ff8a80;
 
-    --booked-bg: #2a3150;
-    --booked-edge: #8fa1e0;
-    --booked-text: #dfe5ff;
+    --booked-bg: #1c2f52;
+    --booked-edge: #6fa3f5;
+    --booked-text: #dbe8ff;
     --pending-bg: #3d3018;
     --pending-stripe: #4a3a1c;
     --pending-edge: #e3a93e;
@@ -1200,4 +1202,36 @@ input.mono {
   .cal-nav .date-jump {
     padding-inline: 10px;
   }
+}
+
+/* 週末、國定假日：日期紅字 */
+.holiday > b,
+.day.holiday .dh b,
+.day.holiday .dh > span,
+.mhd .wd.holiday {
+  color: var(--holiday);
+}
+.hname {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--holiday);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cell .hname {
+  display: inline;
+  margin: 0 0 0 4px;
+}
+@media (max-width: 600px) {
+  .cell .hname {
+    display: none;
+  }
+}
+.dh .hname {
+  white-space: normal;
+  overflow: visible;
+  color: var(--holiday);
 }

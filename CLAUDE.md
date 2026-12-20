@@ -66,6 +66,7 @@ Re:LAX Story Lab 劇本殺場次預約網站。規格見 `docs/spec.md`，開發
 - `frontend/src/views/shell.ts`：前台頁首頁尾（官網 Logo、回官網連結）。
 - `frontend/src/site.ts`：店名、官網網址、聯繫管道（Instagram @kac_larpgm）。
 - `frontend/public/`：Logo、favicon（從官網複製）。
+- `frontend/src/holidays.ts`：國定假日（前台日期紅字；週六日自動紅字）。每年人事行政總處公布新年度辦公日曆後補上。
 
 ## 驗證
 

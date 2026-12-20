@@ -2,10 +2,18 @@ import type { App } from '../app.ts';
 import type { Block, SessionBlock } from '../api.ts';
 import { clear, h } from '../dom.ts';
 import { clipSegments, splitByDay, type Segment } from '../layout.ts';
-import { DAY_MS, dateLabel, hmToMin, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../time.ts';
+import { DAY_MS, dateLabel, dayStr, hmToMin, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../time.ts';
 import { dateJump } from './dateJump.ts';
 import { openBooking } from './booking.ts';
 import { openJoin } from './join.ts';
+import { HOLIDAYS } from '../holidays.ts';
+
+/** 週六日或國定假日（日期紅字）；回傳假日名稱，週末回傳 '' */
+function redDay(day: number): string | null {
+  const name = HOLIDAYS[dayStr(day)];
+  if (name) return name;
+  return weekdayOf(day) >= 5 ? '' : null;
+}
 
 /**
  * 前台時間表（版面參考凱克行程表）：
@@ -178,8 +186,9 @@ function renderMonth(app: App, from: number, to: number, byDay: ByDay): HTMLElem
         const segs = byDay.get(d) ?? [];
         const sessions = segs.filter((s) => s.block.kind === 'session');
         const cls = `cell${out ? ' out' : ''}${d === app.today ? ' today' : ''}${!app.isBookable(d) ? ' closed' : ''}`;
-        return h('div', { class: cls },
-          h('b', null, String(dateNum(d))),
+        const red = redDay(d);
+        return h('div', { class: `${cls}${red !== null ? ' holiday' : ''}`, title: red || undefined },
+          h('b', null, String(dateNum(d)), red ? h('small', { class: 'hname' }, red) : null),
           out ? null : track(segs, false),
           out ? null : h('ul', null,
             sessions.slice(0, 3).map((s) => {
@@ -195,7 +204,7 @@ function renderMonth(app: App, from: number, to: number, byDay: ByDay): HTMLElem
   }
 
   return h('div', { class: 'month' },
-    h('div', { class: 'mhd' }, WEEKDAYS.map((wd) => h('div', { class: 'wd' }, wd))),
+    h('div', { class: 'mhd' }, WEEKDAYS.map((wd, i) => h('div', { class: `wd${i >= 5 ? ' holiday' : ''}` }, wd))),
     weeks,
   );
 }
@@ -270,8 +279,9 @@ function renderWeek(app: App, week: number, byDay: ByDay): HTMLElement {
     const items = keyed.sort((a, b) => a[0] - b[0]).map(([, el]) => el);
     if (!items.length) items.push(h('li', { class: 'none' }, d < app.minDay ? (d === app.today ? '今天不開放線上預約' : '') : '不開放預約'));
 
-    return h('section', { class: `day${d === app.today ? ' today' : ''}${bookable ? '' : ' closed'}` },
-      h('div', { class: 'dh' }, h('b', null, String(dateNum(d))), h('span', null, h('span', { class: 'm' }, `${shortDate(d).split('/')[0]}月・`), `週${WEEKDAYS[weekdayOf(d)]}`)),
+    const red = redDay(d);
+    return h('section', { class: `day${d === app.today ? ' today' : ''}${bookable ? '' : ' closed'}${red !== null ? ' holiday' : ''}` },
+      h('div', { class: 'dh' }, h('b', null, String(dateNum(d))), h('span', null, h('span', { class: 'm' }, `${shortDate(d).split('/')[0]}月・`), `週${WEEKDAYS[weekdayOf(d)]}`, red ? h('span', { class: 'hname' }, red) : null)),
       h('div', { class: 'dm' }, track(segs, true), h('ul', { class: 'evs' }, items)),
     );
   });
