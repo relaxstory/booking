@@ -6,14 +6,10 @@ import { DAY_MS, dateLabel, dayStr, hmToMin, minToHm, mondayOf, rangeLabel, shor
 import { dateJump } from './dateJump.ts';
 import { openBooking } from './booking.ts';
 import { openJoin } from './join.ts';
-import { HOLIDAYS } from '../holidays.ts';
+import { redDay as redDayOf } from '../holidays.ts';
 
 /** 週六日或國定假日（日期紅字）；回傳假日名稱，週末回傳 '' */
-function redDay(day: number): string | null {
-  const name = HOLIDAYS[dayStr(day)];
-  if (name) return name;
-  return weekdayOf(day) >= 5 ? '' : null;
-}
+const redDay = (day: number) => redDayOf(dayStr(day), weekdayOf(day));
 
 /**
  * 前台時間表（版面參考凱克行程表）：

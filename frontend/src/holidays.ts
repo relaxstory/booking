@@ -28,3 +28,10 @@ export const HOLIDAYS: Record<string, string> = {
   '2027-12-24': '行憲紀念日補假',
   '2027-12-31': '元旦補假', // 2028-01-01 逢星期六
 };
+
+/** 週六日或國定假日（日期紅字）：回傳假日名稱；一般週末回傳 ''；平日回傳 null */
+export function redDay(dateStr: string, weekday: number): string | null {
+  const name = HOLIDAYS[dateStr];
+  if (name) return name;
+  return weekday >= 5 ? '' : null;
+}

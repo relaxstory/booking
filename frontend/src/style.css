@@ -29,9 +29,9 @@
   --recruit-bg: #e2f3ea;
   --recruit-edge: #2e8a5e;
   --recruit-text: #164a31;
-  --closure-bg: #ebebeb;
-  --closure-stripe: #dedede;
-  --closure-text: #6b6b6b;
+  --closure-bg: #d9d9d9;
+  --closure-stripe: #c4c4c4;
+  --closure-text: #555555;
   --past-bg: #f4f1ea;
 
   --ppm: 0.9px; /* 每分鐘的高度 */
@@ -69,9 +69,9 @@
     --recruit-bg: #193a2b;
     --recruit-edge: #5fcf98;
     --recruit-text: #d3f5e4;
-    --closure-bg: #2b2b2e;
-    --closure-stripe: #333336;
-    --closure-text: #9a9aa0;
+    --closure-bg: #3a3a3f;
+    --closure-stripe: #4a4a50;
+    --closure-text: #b4b4ba;
     --past-bg: #1c1d20;
     color-scheme: dark;
   }

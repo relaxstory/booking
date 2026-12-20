@@ -4,13 +4,20 @@ import { splitByDay, type Segment } from '../../layout.ts';
 /** 後台週檢視：一欄＝一個日曆日，固定顯示 00:00–隔日 00:00 */
 const WEEK_START = 0;
 const WEEK_LEN = 24 * 60;
-import { DAY_MS, dateLabel, dayNum, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../../time.ts';
+import { redDay as redDayOf } from '../../holidays.ts';
+import { DAY_MS, dateLabel, dayNum, dayStr, minToHm, mondayOf, rangeLabel, shortDate, weekdayOf, WEEKDAYS } from '../../time.ts';
 import { OCCUPYING, type AdminApp } from '../app.ts';
 import type { AdminClosure, AdminSession } from '../api.ts';
 import { STATUS_CLASS, STATUS_LABEL, headcount, host } from '../format.ts';
 import { openClosure, openClosureForm } from './closure.ts';
 import { openSession, openSessionForm } from './session.ts';
 import { dateJump } from '../../views/dateJump.ts';
+
+/** 週六日、國定假日：日期紅字（假日名稱放在滑鼠提示） */
+function hol(day: number): { cls: string; title?: string } {
+  const r = redDayOf(dayStr(day), weekdayOf(day));
+  return r === null ? { cls: '' } : { cls: ' is-holiday', title: r || undefined };
+}
 
 interface Item {
   start_at: string;
@@ -135,7 +142,8 @@ function renderWeek(app: AdminApp): HTMLElement {
     days.map((day) =>
       h('button', {
         type: 'button',
-        class: `day-chip${day === app.selectedDay ? ' is-selected' : ''}${day < app.today ? ' is-past' : ''}`,
+        class: `day-chip${day === app.selectedDay ? ' is-selected' : ''}${day < app.today ? ' is-past' : ''}${hol(day).cls}`,
+        title: hol(day).title,
         role: 'tab',
         'aria-selected': String(day === app.selectedDay),
         'data-day': day,
@@ -147,7 +155,7 @@ function renderWeek(app: AdminApp): HTMLElement {
   const head = h('div', { class: 'grid-head' },
     h('div', { class: 'gutter' }),
     days.map((day) =>
-      h('div', { class: `col-head${day === app.selectedDay ? ' is-selected' : ''}${day === app.today ? ' is-today' : ''}`, 'data-day': day },
+      h('div', { class: `col-head${day === app.selectedDay ? ' is-selected' : ''}${day === app.today ? ' is-today' : ''}${hol(day).cls}`, 'data-day': day, title: hol(day).title },
         h('span', { class: 'chip-wd' }, WEEKDAYS[weekdayOf(day)]),
         h('span', { class: 'chip-date' }, shortDate(day)),
       ),
@@ -244,11 +252,11 @@ function renderMonth(app: AdminApp): HTMLElement {
     });
 
   const grid = h('div', { class: 'month-grid' },
-    WEEKDAYS.map((w) => h('div', { class: 'm-head' }, w)),
+    WEEKDAYS.map((w, i) => h('div', { class: `m-head${i >= 5 ? ' is-holiday' : ''}` }, w)),
     Array.from({ length: 42 }, (_, i) => {
       const day = start + i;
       const segs = byDay.get(day) ?? [];
-      return h('div', { class: `m-cell${day < first || day >= next ? ' is-other' : ''}${day === app.today ? ' is-today' : ''}${day < app.today ? ' is-past' : ''}` },
+      return h('div', { class: `m-cell${day < first || day >= next ? ' is-other' : ''}${day === app.today ? ' is-today' : ''}${day < app.today ? ' is-past' : ''}${hol(day).cls}`, title: hol(day).title },
         h('button', { type: 'button', class: 'm-date', 'aria-label': `${dateLabel(day)}，切換到週檢視`, onclick: () => toWeek(day) }, shortDate(day)),
         segs.map((seg) => itemLine(app, seg, false)),
       );
@@ -261,8 +269,8 @@ function renderMonth(app: AdminApp): HTMLElement {
   const agenda = h('div', { class: 'agenda' },
     days.length
       ? days.map((day) =>
-          h('div', { class: `agenda-day${day === app.today ? ' is-today' : ''}` },
-            h('button', { type: 'button', class: 'agenda-date', onclick: () => toWeek(day) }, dateLabel(day)),
+          h('div', { class: `agenda-day${day === app.today ? ' is-today' : ''}${hol(day).cls}` },
+            h('button', { type: 'button', class: 'agenda-date', onclick: () => toWeek(day) }, dateLabel(day), hol(day).title ? ` ${hol(day).title}` : ''),
             (byDay.get(day) ?? []).map((seg) => itemLine(app, seg, true)),
           ))
       : h('p', { class: 'empty' }, '這個月沒有場次。'),

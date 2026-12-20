@@ -650,3 +650,13 @@ form:not(.contact-optional) .contact-optional-note {
     display: none;
   }
 }
+
+/* 週六日、國定假日：日期紅字（選取中／今天的反白日期除外） */
+.day-chip.is-holiday:not(.is-selected),
+.col-head.is-holiday:not(.is-today) .chip-date,
+.col-head.is-holiday .chip-wd,
+.m-head.is-holiday,
+.m-cell.is-holiday:not(.is-today) .m-date,
+.agenda-day.is-holiday:not(.is-today) .agenda-date {
+  color: var(--holiday);
+}
