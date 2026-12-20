@@ -31,6 +31,9 @@ export function renderSettings(app: AdminApp): HTMLElement {
     }, '已產生通關碼');
   }, 'primary-btn');
 
+  // 可使用的直接列出；已使用／已過期的收合（試算表仍保留紀錄）
+  const active = d.passcodes.filter((p) => p.state === 'active');
+  const done = d.passcodes.filter((p) => p.state !== 'active');
   const passcodes = h('section', { class: 'admin-section' },
     h('h2', null, '通關碼'),
     h('p', { class: 'hint' }, '一次性代碼，產生後 7 天內有效，不綁定日期。玩家登記滿人數包場時填入，可直接成立預約。'),
@@ -40,20 +43,13 @@ export function renderSettings(app: AdminApp): HTMLElement {
       h('span', { class: 'hint' }, `有效至 ${fresh.expires_at.slice(0, 16)}`),
       btn('複製', copy(fresh.code)),
     ),
-    d.passcodes.length
-      ? h('table', { class: 'table' },
-          h('thead', null, h('tr', null, h('th', null, '代碼'), h('th', null, '建立'), h('th', null, '到期'), h('th', null, '狀態'))),
-          h('tbody', null, d.passcodes.map((p) => {
-            const [label, cls] = PASSCODE_STATE[p.state];
-            return h('tr', { class: p.state === 'active' ? '' : 'is-muted' },
-              h('td', { class: 'mono' }, p.code),
-              h('td', null, p.created_at.slice(5, 16)),
-              h('td', null, p.expires_at.slice(5, 16)),
-              h('td', null, tag(p.state === 'used' ? `已使用 ${p.used_at.slice(5, 16)}` : label, cls)),
-            );
-          })),
-        )
-      : h('p', { class: 'empty' }, '尚未產生過通關碼。'),
+    active.length
+      ? passcodeTable(active)
+      : h('p', { class: 'empty' }, '目前沒有可使用的通關碼。'),
+    done.length > 0 && h('details', { class: 'passcode-old' },
+      h('summary', null, `已使用／已過期（${done.length}）`),
+      oldPasscodeTable(done),
+    ),
   );
 
   // 劇本上下架
@@ -92,4 +88,32 @@ export function renderSettings(app: AdminApp): HTMLElement {
   );
 
   return h('div', { class: 'settings' }, passcodes, scripts, admins);
+}
+
+function passcodeTable(list: AdminPasscode[]): HTMLElement {
+  return h('table', { class: 'table' },
+    h('thead', null, h('tr', null, h('th', null, '代碼'), h('th', { class: 'col-created' }, '建立'), h('th', null, '到期'), h('th', null, '狀態'))),
+    h('tbody', null, list.map((p) => {
+      const [label, cls] = PASSCODE_STATE[p.state];
+      return h('tr', null,
+        h('td', { class: 'mono' }, p.code),
+        h('td', { class: 'col-created' }, p.created_at.slice(5, 16)),
+        h('td', null, p.expires_at.slice(5, 16)),
+        h('td', null, tag(label, cls)),
+      );
+    })),
+  );
+}
+
+/** 已使用／已過期：只列代碼與結果，表格較窄 */
+function oldPasscodeTable(list: AdminPasscode[]): HTMLElement {
+  return h('table', { class: 'table' },
+    h('thead', null, h('tr', null, h('th', null, '代碼'), h('th', null, '狀態'))),
+    h('tbody', null, list.map((p) =>
+      h('tr', { class: 'is-muted' },
+        h('td', { class: 'mono' }, p.code),
+        h('td', null, p.state === 'used' ? `已使用 ${p.used_at.slice(5, 16)}` : `已過期 ${p.expires_at.slice(5, 10)}`),
+      ),
+    )),
+  );
 }

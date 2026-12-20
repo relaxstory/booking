@@ -37,6 +37,9 @@ post({ action: 'join', session_id: g.session_id, ...person('路人甲', 2, 0, 2,
 book(d(5), '12:00', 'half-world-deduction', person('夜貓', 3, 2, 1));
 run(`insert_('closures', { id: 'demo-c1', start_at: '${d(4)} 09:00', end_at: '${d(4)} 13:00', note: '店休（整理場地）', created_at: '' })`);
 run('generatePasscode_()');
+// 示範：一組已使用、一組已過期
+run(`insert_('passcodes', { code: 'USED2345', created_at: '${d(-5)} 10:00', expires_at: '${d(2)} 10:00', used_at: '${d(-3)} 15:20', session_id: '' })`);
+run(`insert_('passcodes', { code: 'OLD23456', created_at: '${d(-20)} 10:00', expires_at: '${d(-13)} 10:00', used_at: '', session_id: '' })`);
 // 凱克行程表（示範）：第 2 天晚上有行程、第 6 天整天；凱克私團不會出現
 run(`kacFetchText_ = function () { return ${JSON.stringify(JSON.stringify({ ok: true, events: [
   { date: d(2), start: '19:00', end: '23:00', cat: '忙碌', busy: true },

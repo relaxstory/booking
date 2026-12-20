@@ -633,3 +633,20 @@ form:not(.contact-optional) .contact-optional-note {
   border-style: dashed;
   opacity: 0.75;
 }
+
+/* 已使用／已過期的通關碼收合 */
+.passcode-old {
+  margin-top: 12px;
+}
+.passcode-old > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 6px 0;
+}
+/* 窄螢幕（iPhone SE）隱藏通關碼「建立」欄，避免左右捲動 */
+@media (max-width: 380px) {
+  .col-created {
+    display: none;
+  }
+}
