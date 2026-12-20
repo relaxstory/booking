@@ -1,7 +1,7 @@
 import { api, type Block, type Rules, type Script } from './api.ts';
 import { clear, h } from './dom.ts';
 import { dayNum, dayStr, mondayOf } from './time.ts';
-import { renderSchedule } from './views/schedule.ts';
+import { monthOf, renderSchedule } from './views/schedule.ts';
 import { renderPrivacy } from './views/privacy.ts';
 import { renderShell } from './views/shell.ts';
 
@@ -12,8 +12,10 @@ export class App {
   today = 0;
   minDay = 0;
   maxDay = 0;
+  /** 時間表檢視：月（預設）或週 */
+  view: 'month' | 'week' = 'month';
+  monthStart = 0;
   weekStart = 0;
-  selectedDay = 0;
 
   private cache = new Map<string, Promise<Block[]>>();
   private main!: HTMLElement;
@@ -23,15 +25,15 @@ export class App {
   async start(): Promise<void> {
     this.main = renderShell(this.root);
     this.main.append(h('p', { class: 'loading' }, '載入中…'));
-    // 與劇本列表同時預先載入本週時間表（Apps Script 每次請求約 1–3 秒，平行可省一半等待）
+    // 與劇本列表同時預先載入本月時間表（Apps Script 每次請求約 1–3 秒，平行可省一半等待）
     const guessToday = dayNum(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date()));
-    this.weekBlocks(mondayOf(guessToday)).catch(() => {});
+    this.monthBlocks(monthOf(guessToday)).catch(() => {});
     try {
       const r = await api.scripts();
       this.scripts = r.scripts;
       this.applyRules(r.rules);
       this.weekStart = mondayOf(this.today);
-      this.selectedDay = this.today;
+      this.monthStart = monthOf(this.today);
     } catch (e) {
       clear(this.main);
       this.main.append(h('p', { class: 'error-box' }, (e as Error).message));
@@ -84,9 +86,11 @@ export class App {
     return p;
   }
 
-  /** 一週的區塊：週一 09:00 ～ 下週一 09:00 */
-  weekBlocks(weekStart: number): Promise<Block[]> {
-    return this.blocks(weekStart, weekStart + 7);
+  /** 月檢視的區塊：該月所在的完整週（週一～週日），多抓一天給跨午夜的場次 */
+  monthBlocks(first: number): Promise<Block[]> {
+    const t = new Date(first * 86400000);
+    const last = Math.round(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0) / 86400000);
+    return this.blocks(mondayOf(first), mondayOf(last) + 7);
   }
 
   /** 送出後資料已變更，清除快取 */
